@@ -1,0 +1,10 @@
+fastapi
+uvicorn[standard]
+httpx
+numpy
+pandas
+pyarrow
+scikit-learn
+python-dotenv
+pydantic
+gradio
