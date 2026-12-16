@@ -1,13 +1,18 @@
 import sys
 from pathlib import Path
 import gradio as gr
+import spaces
 import uvicorn
 
-# Ensure imports inside backend/main.py (such as `import geo`) resolve cleanly
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT / "backend"))
 
 from backend.main import app as fastapi_app
+
+# Required by Hugging Face ZeroGPU startup check (never called by FastAPI routes)
+@spaces.GPU
+def _zerogpu_health_stub():
+    return "ok"
 
 with gr.Blocks(title="Samadhan Setu API") as demo:
     gr.Markdown(
