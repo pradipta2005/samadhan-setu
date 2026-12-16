@@ -902,7 +902,7 @@ def compute_surge_clusters(
 # ---------------------------------------------------------------------------
 # Endpoints
 # ---------------------------------------------------------------------------
-@app.get("/api/ping")
+@app.api_route("/api/ping", methods=["GET", "HEAD"])
 def ping() -> dict[str, Any]:
     with store.lock:
         total = len(store.records)
