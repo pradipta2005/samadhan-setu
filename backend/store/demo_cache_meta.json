@@ -1,0 +1,74 @@
+[
+  {
+    "id": "DEMO_BN",
+    "label": "Bengali (Road Hazard)",
+    "language": "bn",
+    "script": "Bengali",
+    "query_text": "Ward 12 বাজারের কাছে রাস্তার ডিভাইডার ভাঙা এবং বিশাল গর্ত, প্রতিদিন দুর্ঘটনা ঘটছে।",
+    "expected_department": "Roads & Infrastructure",
+    "is_spam": false
+  },
+  {
+    "id": "DEMO_HI",
+    "label": "Hindi (Live Wire Emergency)",
+    "language": "hi",
+    "script": "Devanagari",
+    "query_text": "Ward 15 स्टेशन रोड पर बिजली का नंगा हाई वोल्टेज तार नीचे लटक रहा है, करंट लगने का खतरा है।",
+    "expected_department": "Electricity",
+    "is_spam": false
+  },
+  {
+    "id": "DEMO_TA",
+    "label": "Tamil (Road Pothole)",
+    "language": "ta",
+    "script": "Tamil",
+    "query_text": "வார்டு 12 சந்தை அருகே சாலை தடுப்பு உடைந்து பெரிய பள்ளம் உள்ளது, தினமும் விபத்து நடக்கிறது.",
+    "expected_department": "Roads & Infrastructure",
+    "is_spam": false
+  },
+  {
+    "id": "DEMO_MR",
+    "label": "Marathi (Contaminated Water)",
+    "language": "mr",
+    "script": "Devanagari",
+    "query_text": "प्रभाग ०७ मध्ये गेल्या आठवड्यापासून नळाला गढूळ आणि दुर्गंधीयुक्त सीवरचे पाणी येत आहे.",
+    "expected_department": "Water Supply",
+    "is_spam": false
+  },
+  {
+    "id": "DEMO_HINGLISH",
+    "label": "Hinglish (Hospital Emergency)",
+    "language": "hinglish",
+    "script": "Latin (Code-Mixed)",
+    "query_text": "Sarkari hospital Model Town ke emergency ward mein doctor 3 din se nahi aa rahe, patient ki halat serious hai.",
+    "expected_department": "Healthcare & Hospitals",
+    "is_spam": false
+  },
+  {
+    "id": "DEMO_BANGLISH",
+    "label": "Banglish (Road Divider)",
+    "language": "banglish",
+    "script": "Latin (Code-Mixed)",
+    "query_text": "Ward 12 bazar er kache road divider 3 din dhore bhanga, bike accident hocche.",
+    "expected_department": "Roads & Infrastructure",
+    "is_spam": false
+  },
+  {
+    "id": "DEMO_EN",
+    "label": "English (Ration & PDS)",
+    "language": "en",
+    "script": "Latin",
+    "query_text": "Fair price shop dealer in Ward 04 is under-weighing wheat and rice and charging extra money.",
+    "expected_department": "Ration & Public Distribution System",
+    "is_spam": false
+  },
+  {
+    "id": "DEMO_SPAM",
+    "label": "Out-of-Scope Spam",
+    "language": "en",
+    "script": "Latin",
+    "query_text": "India won the cricket match yesterday",
+    "expected_department": null,
+    "is_spam": true
+  }
+]
