@@ -11,6 +11,8 @@ import type {
   PingResponse,
   SemanticPoint,
   StatsResponse,
+  TicketDetailResponse,
+  TicketStatusPatchResponse,
   UpdateStatusResponse,
   UrgentSortMode,
   UrgentTicket,
@@ -83,6 +85,23 @@ export const api = {
       method: "POST",
       body: JSON.stringify({ complaint_ids: complaintIds, status }),
     }),
+  patchTicketStatus: (
+    ticketIds: string[],
+    status: "Open" | "In Progress" | "Resolved",
+    resolutionNote: string = ""
+  ) =>
+    requestJson<TicketStatusPatchResponse>("/api/tickets/status", {
+      method: "PATCH",
+      body: JSON.stringify({
+        ticket_ids: ticketIds,
+        status,
+        resolution_note: resolutionNote,
+      }),
+    }),
+  getTicketDetail: (ticketId: string) =>
+    requestJson<TicketDetailResponse>(
+      `/api/tickets/${encodeURIComponent(ticketId.trim())}`
+    ),
   getSemanticMap: (scope: DataScope = "live") =>
     requestJson<SemanticPoint[]>(`/api/semantic-map?scope=${scope}`),
 };

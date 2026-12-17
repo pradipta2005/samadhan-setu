@@ -107,6 +107,7 @@ export function CommandCenter({
   const [updatingClusterId, setUpdatingClusterId] = useState<string | null>(
     null
   );
+  const [clusterBanner, setClusterBanner] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   const [selectedDept, setSelectedDept] = useState<string | null>(null);
@@ -243,17 +244,35 @@ export function CommandCenter({
 
   const handleClusterStatusUpdate = async (
     cluster: ClusterSummary,
-    nextStatus: GrievanceStatus
+    nextStatus: "Open" | "In Progress" | "Resolved"
   ) => {
     setUpdatingClusterId(cluster.cluster_id);
     setError(null);
+    setClusterBanner(null);
     try {
-      await api.updateStatus(cluster.complaint_ids, nextStatus);
+      const note =
+        nextStatus === "Resolved"
+          ? `Resolved via ${cluster.cluster_id} (${cluster.department}) surge cluster.`
+          : "";
+      const res = await api.patchTicketStatus(
+        cluster.complaint_ids,
+        nextStatus,
+        note
+      );
       setClusters((prev) =>
         prev.map((c) =>
           c.cluster_id === cluster.cluster_id ? { ...c, status: nextStatus } : c
         )
       );
+      if (nextStatus === "Resolved") {
+        setClusterBanner(
+          `Resolved ${res.updated_count} linked complaints across languages in 1 action.`
+        );
+      } else {
+        setClusterBanner(
+          `Updated ${res.updated_count} linked complaints to "${nextStatus}".`
+        );
+      }
       await Promise.all([loadStats(), loadUrgent()]);
       if (selectedDept && selectedDept === cluster.department) {
         const refreshed = await api.getDepartmentDetail(selectedDept, "live");
@@ -933,6 +952,23 @@ export function CommandCenter({
                   </div>
                 </div>
 
+                {clusterBanner && (
+                  <div className="mb-4 flex items-center justify-between gap-2 rounded-lg border border-emerald-200 bg-emerald-50/70 px-4 py-2.5 text-xs font-semibold text-[#059669] dark:border-emerald-900/60 dark:bg-emerald-950/40 dark:text-emerald-400">
+                    <div className="flex items-center gap-2">
+                      <CheckCircle2 strokeWidth={1.75} className="h-4 w-4 shrink-0" />
+                      <span>{clusterBanner}</span>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setClusterBanner(null)}
+                      className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
+                      aria-label="Dismiss banner"
+                    >
+                      <X strokeWidth={1.75} className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
+                )}
+
                 {loadingClusters ? (
                   <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                     {[1, 2].map((n) => (
@@ -1095,39 +1131,53 @@ export function CommandCenter({
                           </div>
 
                           <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-[#E2E8F0] pt-3 dark:border-[#1E293B]">
-                            <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
-                              Cluster Status
-                            </span>
                             <div className="flex items-center gap-1.5">
-                              {STATUS_OPTIONS.map((statusOpt) => {
-                                const active = cluster.status === statusOpt;
-                                const activeClass =
-                                  statusOpt === "Resolved"
+                              <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
+                                Status:
+                              </span>
+                              <span className="rounded border border-[#E2E8F0] bg-white px-2 py-0.5 text-[11px] font-semibold text-slate-700 dark:border-[#1E293B] dark:bg-[#111827] dark:text-slate-300">
+                                {cluster.status}
+                              </span>
+                            </div>
+                            <div className="flex flex-wrap items-center gap-1.5">
+                              <button
+                                type="button"
+                                disabled={isUpdating}
+                                onClick={() =>
+                                  void handleClusterStatusUpdate(
+                                    cluster,
+                                    cluster.status === "Resolved"
+                                      ? "Open"
+                                      : "In Progress"
+                                  )
+                                }
+                                className="rounded-md border border-[#E2E8F0] bg-white px-2.5 py-1 text-[11px] font-semibold text-slate-700 transition hover:border-slate-300 dark:border-[#1E293B] dark:bg-[#111827] dark:text-slate-300 disabled:opacity-60"
+                              >
+                                {cluster.status === "Resolved"
+                                  ? "Reopen"
+                                  : "In Progress"}
+                              </button>
+                              <button
+                                type="button"
+                                disabled={
+                                  isUpdating || cluster.status === "Resolved"
+                                }
+                                onClick={() =>
+                                  void handleClusterStatusUpdate(
+                                    cluster,
+                                    "Resolved"
+                                  )
+                                }
+                                className={`rounded-md border px-2.5 py-1 text-[11px] font-semibold transition ${
+                                  cluster.status === "Resolved"
                                     ? "border-[#059669] bg-[#059669] text-white"
-                                    : statusOpt === "Action Taken"
-                                      ? "border-[#D97706] bg-[#D97706] text-white"
-                                      : "border-[#163C7A] bg-[#163C7A] text-white dark:border-[#2563EB] dark:bg-[#2563EB]";
-                                return (
-                                  <button
-                                    key={statusOpt}
-                                    type="button"
-                                    disabled={isUpdating}
-                                    onClick={() =>
-                                      void handleClusterStatusUpdate(
-                                        cluster,
-                                        statusOpt
-                                      )
-                                    }
-                                    className={`rounded-md border px-2.5 py-1 text-[11px] font-semibold transition ${
-                                      active
-                                        ? activeClass
-                                        : "border-[#E2E8F0] bg-white text-slate-600 hover:border-slate-300 hover:text-slate-900 dark:border-[#1E293B] dark:bg-[#111827] dark:text-slate-300 dark:hover:border-slate-600"
-                                    } disabled:opacity-60`}
-                                  >
-                                    {statusOpt}
-                                  </button>
-                                );
-                              })}
+                                    : "border-[#059669] bg-emerald-50 text-[#059669] hover:bg-[#059669] hover:text-white dark:border-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-400 dark:hover:bg-[#059669] dark:hover:text-white"
+                                } disabled:opacity-60`}
+                              >
+                                {cluster.status === "Resolved"
+                                  ? "Cluster Resolved"
+                                  : "Mark Cluster Resolved"}
+                              </button>
                             </div>
                           </div>
                         </div>

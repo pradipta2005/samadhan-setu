@@ -6,7 +6,12 @@ export type ClusterGeoScope = "pan_india" | "local";
 
 export type UrgentSortMode = "urgency" | "newest";
 
-export type GrievanceStatus = "Pending" | "Action Taken" | "Resolved";
+export type GrievanceStatus =
+  | "Open"
+  | "In Progress"
+  | "Pending"
+  | "Action Taken"
+  | "Resolved";
 
 export type PriorityLevel = "CRITICAL" | "HIGH" | "ROUTINE";
 
@@ -63,6 +68,23 @@ export interface TwinComplaint {
   same_ward: boolean;
 }
 
+export interface ExplainabilityDeptScore {
+  department: string;
+  score: number;
+}
+
+export interface MatchedHazard {
+  code: string;
+  label: string;
+  score: number;
+}
+
+export interface ExplainabilityPayload {
+  top_departments: ExplainabilityDeptScore[];
+  matched_hazard: MatchedHazard | null;
+  out_of_scope_reason: string | null;
+}
+
 export interface AnalyzeResponse {
   department: string;
   department_code: string;
@@ -76,6 +98,7 @@ export interface AnalyzeResponse {
   top_departments: DepartmentPrediction[];
   sub_issue: SubIssueMatch | null;
   twins: TwinComplaint[];
+  explainability?: ExplainabilityPayload | null;
   submitted: boolean;
   ticket_id: string | null;
   created_at?: string | null;
@@ -196,6 +219,23 @@ export interface UpdateStatusResponse {
   updated_count: number;
   updated_ids: string[];
   not_found_ids: string[];
+}
+
+export interface TicketStatusPatchResponse {
+  updated_count: number;
+  status: "Open" | "In Progress" | "Resolved";
+  ticket_ids: string[];
+}
+
+export interface TicketDetailResponse {
+  ticket_id: string;
+  status: string;
+  department: string;
+  severity: string;
+  location: string;
+  created_at: string;
+  resolution_note: string;
+  cluster_size: number;
 }
 
 export interface SemanticPoint {

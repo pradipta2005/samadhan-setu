@@ -8,6 +8,7 @@ import {
   Info,
   Languages,
   MapPin,
+  Search,
   Send,
   ThumbsUp,
   Users,
@@ -19,7 +20,12 @@ import {
   INDIAN_STATES_AND_UTS,
   STATE_CITIES,
 } from "../constants";
-import type { AnalyzeResponse, DemoChip, PriorityLevel } from "../types";
+import type {
+  AnalyzeResponse,
+  DemoChip,
+  PriorityLevel,
+  TicketDetailResponse,
+} from "../types";
 import { isCrossLingualMatch } from "../utils/detectScript";
 import { formatIST } from "../utils/formatTime";
 
@@ -96,6 +102,12 @@ export function CitizenPortal({
   const [result, setResult] = useState<AnalyzeResponse | null>(null);
   const [upvotedIds, setUpvotedIds] = useState<Record<string, boolean>>({});
   const [upvotingId, setUpvotingId] = useState<string | null>(null);
+
+  const [trackInput, setTrackInput] = useState("");
+  const [tracking, setTracking] = useState(false);
+  const [trackError, setTrackError] = useState<string | null>(null);
+  const [trackedTicket, setTrackedTicket] =
+    useState<TicketDetailResponse | null>(null);
 
   useEffect(() => {
     api
@@ -176,6 +188,9 @@ export function CitizenPortal({
       setResult(response);
       setUpvotedIds({});
       if (shouldSubmit && response.submitted) {
+        if (response.ticket_id) {
+          setTrackInput(response.ticket_id);
+        }
         onComplaintSubmitted?.(response.ticket_id);
       }
     } catch (err) {
@@ -226,6 +241,27 @@ export function CitizenPortal({
       setError(err instanceof Error ? err.message : "Could not update confirmation.");
     } finally {
       setUpvotingId(null);
+    }
+  };
+
+  const handleTrackTicket = async (overrideId?: string) => {
+    const id = (overrideId ?? trackInput).trim();
+    if (!id) {
+      setTrackError("Enter a Ticket ID (e.g., JV-20261216-0001).");
+      return;
+    }
+    setTracking(true);
+    setTrackError(null);
+    try {
+      const detail = await api.getTicketDetail(id);
+      setTrackedTicket(detail);
+    } catch (err) {
+      setTrackedTicket(null);
+      setTrackError(
+        err instanceof Error ? err.message : "Ticket not found."
+      );
+    } finally {
+      setTracking(false);
     }
   };
 
@@ -467,8 +503,98 @@ export function CitizenPortal({
         </form>
       </motion.section>
 
-      {/* Right Column: Live Routing Receipt */}
-      <section className="lg:col-span-7">
+      {/* Right Column: Track Ticket + Live Routing Receipt */}
+      <section className="space-y-4 lg:col-span-7">
+        {/* Compact Track Ticket Bar */}
+        <div className="rounded-xl border border-[#E2E8F0] bg-white p-4 transition-colors duration-300 dark:border-[#1E293B] dark:bg-[#111827]">
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              void handleTrackTicket();
+            }}
+            className="flex flex-col gap-2.5 sm:flex-row sm:items-center"
+          >
+            <label
+              htmlFor="track-ticket-input"
+              className="shrink-0 text-xs font-bold tracking-tight text-[#163C7A] dark:text-[#F8FAFC]"
+            >
+              Track Ticket
+            </label>
+            <div className="relative flex-1">
+              <Search
+                strokeWidth={1.75}
+                className="pointer-events-none absolute top-2.5 left-3 h-3.5 w-3.5 text-slate-400"
+              />
+              <input
+                id="track-ticket-input"
+                type="text"
+                value={trackInput}
+                onChange={(e) => {
+                  setTrackInput(e.target.value);
+                  if (trackError) setTrackError(null);
+                }}
+                placeholder="Enter Ticket ID (e.g., JV-20261216-0001)"
+                className={`${inputClass} py-1.5 pl-8 text-xs font-mono`}
+              />
+            </div>
+            <button
+              type="submit"
+              disabled={tracking}
+              className="shrink-0 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-3.5 py-1.5 text-xs font-semibold text-[#163C7A] transition hover:border-[#163C7A] hover:bg-white disabled:opacity-60 dark:border-[#1E293B] dark:bg-[#0B1120] dark:text-[#60A5FA] dark:hover:border-[#3B82F6]"
+            >
+              {tracking ? "Tracking..." : "Track"}
+            </button>
+          </form>
+
+          {trackError && (
+            <p className="mt-2 text-xs font-medium text-[#DC2626] dark:text-red-400">
+              {trackError}
+            </p>
+          )}
+
+          {trackedTicket && (
+            <div className="mt-3 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-3 text-xs dark:border-[#1E293B] dark:bg-[#0B1120]">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="font-mono font-bold text-[#163C7A] tabular-nums dark:text-[#60A5FA]">
+                    {trackedTicket.ticket_id}
+                  </span>
+                  <span
+                    className={`rounded border px-2 py-0.5 text-[10px] font-bold uppercase ${
+                      trackedTicket.status === "Resolved"
+                        ? "border-emerald-200 bg-emerald-50 text-[#059669] dark:border-emerald-900/60 dark:bg-emerald-950/50 dark:text-emerald-400"
+                        : trackedTicket.status === "In Progress" ||
+                            trackedTicket.status === "Action Taken"
+                          ? "border-amber-200 bg-amber-50 text-[#D97706] dark:border-amber-900/60 dark:bg-amber-950/50 dark:text-amber-400"
+                          : "border-slate-200 bg-white text-slate-700 dark:border-[#1E293B] dark:bg-[#111827] dark:text-slate-300"
+                    }`}
+                  >
+                    {trackedTicket.status}
+                  </span>
+                  <span className="font-semibold text-slate-800 dark:text-slate-200">
+                    {trackedTicket.department}
+                  </span>
+                </div>
+                <span className="text-[11px] text-slate-500 tabular-nums dark:text-slate-400">
+                  {trackedTicket.cluster_size} linked{" "}
+                  {trackedTicket.cluster_size === 1 ? "report" : "reports"}
+                </span>
+              </div>
+              <div className="mt-1.5 flex flex-wrap items-center gap-2 text-[11px] text-slate-500 dark:text-slate-400">
+                <span>{trackedTicket.location}</span>
+                {trackedTicket.created_at && (
+                  <span>· Submitted · {formatIST(trackedTicket.created_at)}</span>
+                )}
+              </div>
+              {trackedTicket.resolution_note && (
+                <p className="mt-2 rounded border border-emerald-200 bg-emerald-50/70 px-2.5 py-1.5 text-[11px] font-medium text-[#059669] dark:border-emerald-900/60 dark:bg-emerald-950/40 dark:text-emerald-400">
+                  Resolution Note: {trackedTicket.resolution_note}
+                </p>
+              )}
+            </div>
+          )}
+        </div>
+
         {(loading || submitting) && (
           <div className="space-y-4 rounded-xl border border-[#E2E8F0] bg-white p-6 dark:border-[#1E293B] dark:bg-[#111827]">
             <div className="h-5 w-40 animate-pulse rounded bg-slate-200 dark:bg-slate-800" />
@@ -565,6 +691,11 @@ export function CitizenPortal({
                   with Routine status so official department queues stay focused on public
                   infrastructure and civic services.
                 </p>
+                {result.explainability?.out_of_scope_reason && (
+                  <p className="mt-2.5 rounded-md border border-amber-200 bg-amber-50/70 px-3 py-1.5 font-mono text-[11px] text-amber-800 dark:border-amber-900/60 dark:bg-amber-950/40 dark:text-amber-300">
+                    Guardrail Evidence: {result.explainability.out_of_scope_reason}
+                  </p>
+                )}
               </div>
             </div>
           </motion.div>
@@ -592,16 +723,25 @@ export function CitizenPortal({
                     )}
                   </div>
 
-                  {onViewInCommandCenter && (
+                  <div className="flex flex-wrap items-center gap-2">
                     <button
                       type="button"
-                      onClick={onViewInCommandCenter}
-                      className="inline-flex items-center gap-1.5 rounded-md bg-[#163C7A] px-3 py-1 text-xs font-semibold text-white transition hover:bg-[#112f61] dark:bg-[#2563EB] dark:hover:bg-[#3B82F6]"
+                      onClick={() => void handleTrackTicket(result.ticket_id ?? undefined)}
+                      className="rounded-md border border-emerald-300 bg-white px-2.5 py-1 text-xs font-semibold text-[#059669] transition hover:border-emerald-400 dark:border-emerald-800 dark:bg-[#0B1120] dark:text-emerald-400"
                     >
-                      <span>View in Command Center</span>
-                      <ArrowRight strokeWidth={1.75} className="h-3.5 w-3.5" />
+                      Track this Ticket
                     </button>
-                  )}
+                    {onViewInCommandCenter && (
+                      <button
+                        type="button"
+                        onClick={onViewInCommandCenter}
+                        className="inline-flex items-center gap-1.5 rounded-md bg-[#163C7A] px-3 py-1 text-xs font-semibold text-white transition hover:bg-[#112f61] dark:bg-[#2563EB] dark:hover:bg-[#3B82F6]"
+                      >
+                        <span>View in Command Center</span>
+                        <ArrowRight strokeWidth={1.75} className="h-3.5 w-3.5" />
+                      </button>
+                    )}
+                  </div>
                 </div>
               )}
 
@@ -664,6 +804,67 @@ export function CitizenPortal({
                     Multiple citizens in this area reported the same issue across
                     different languages.
                   </div>
+                </div>
+              )}
+
+              {/* Zero-LLM Explainability Strip */}
+              {result.explainability && (
+                <div className="mt-4 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-3.5 dark:border-[#1E293B] dark:bg-[#0B1120]">
+                  <p className="mb-2 text-[11px] font-bold tracking-wider text-slate-500 uppercase dark:text-slate-400">
+                    Why Param 2 routed this
+                  </p>
+                  <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                    {result.explainability.top_departments
+                      .slice(0, 2)
+                      .map((item, idx) => {
+                        const pct = Math.max(0, Math.min(100, item.score * 100));
+                        return (
+                          <div
+                            key={item.department}
+                            className="rounded-md border border-[#E2E8F0] bg-white px-2.5 py-2 dark:border-[#1E293B] dark:bg-[#111827]"
+                          >
+                            <div className="flex items-center justify-between gap-2 text-xs">
+                              <span className="truncate font-semibold text-slate-800 dark:text-slate-200">
+                                {item.department}
+                              </span>
+                              <span
+                                className={`shrink-0 font-mono font-bold tabular-nums ${
+                                  idx === 0
+                                    ? "text-[#163C7A] dark:text-[#60A5FA]"
+                                    : "text-slate-500 dark:text-slate-400"
+                                }`}
+                              >
+                                {pct.toFixed(1)}%
+                              </span>
+                            </div>
+                            <div className="mt-1.5 h-1 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
+                              <div
+                                style={{ width: `${pct}%` }}
+                                className={`h-full rounded-full ${
+                                  idx === 0
+                                    ? "bg-[#163C7A] dark:bg-[#3B82F6]"
+                                    : "bg-slate-300 dark:bg-slate-600"
+                                }`}
+                              />
+                            </div>
+                          </div>
+                        );
+                      })}
+                  </div>
+                  {result.explainability.matched_hazard && (
+                    <div className="mt-2.5 inline-flex flex-wrap items-center gap-1.5 rounded-md border border-red-200 bg-red-50/80 px-2.5 py-1 text-[11px] font-semibold text-[#DC2626] tabular-nums dark:border-red-900/60 dark:bg-red-950/50 dark:text-red-400">
+                      <span>
+                        Hazard Anchor: {result.explainability.matched_hazard.code}
+                      </span>
+                      <span>—</span>
+                      <span className="font-normal">
+                        {result.explainability.matched_hazard.label}
+                      </span>
+                      <span className="font-mono font-bold">
+                        ({(result.explainability.matched_hazard.score * 100).toFixed(1)}%)
+                      </span>
+                    </div>
+                  )}
                 </div>
               )}
 

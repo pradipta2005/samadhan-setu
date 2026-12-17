@@ -150,6 +150,23 @@ class TwinComplaint(BaseModel):
     same_ward: bool
 
 
+class ExplainabilityDeptScore(BaseModel):
+    department: str
+    score: float
+
+
+class MatchedHazard(BaseModel):
+    code: str
+    label: str
+    score: float
+
+
+class ExplainabilityPayload(BaseModel):
+    top_departments: list[ExplainabilityDeptScore]
+    matched_hazard: MatchedHazard | None = None
+    out_of_scope_reason: str | None = None
+
+
 class AnalyzeResponse(BaseModel):
     department: str
     department_code: str
@@ -163,6 +180,7 @@ class AnalyzeResponse(BaseModel):
     top_departments: list[DepartmentPrediction]
     sub_issue: SubIssueMatch | None = None
     twins: list[TwinComplaint]
+    explainability: ExplainabilityPayload | None = None
     submitted: bool = False
     ticket_id: str | None = None
     created_at: str | None = None
@@ -190,6 +208,29 @@ class UpdateStatusResponse(BaseModel):
     updated_count: int
     updated_ids: list[str]
     not_found_ids: list[str]
+
+
+class TicketStatusPatchRequest(BaseModel):
+    ticket_ids: list[str] = Field(..., min_length=1)
+    status: Literal["Open", "In Progress", "Resolved"]
+    resolution_note: str = ""
+
+
+class TicketStatusPatchResponse(BaseModel):
+    updated_count: int
+    status: Literal["Open", "In Progress", "Resolved"]
+    ticket_ids: list[str]
+
+
+class TicketDetailResponse(BaseModel):
+    ticket_id: str
+    status: str
+    department: str
+    severity: str
+    location: str
+    created_at: str
+    resolution_note: str = ""
+    cluster_size: int = 1
 
 
 class ClusterMember(BaseModel):
@@ -431,6 +472,7 @@ class RadarStore:
         self.sub_issue_vecs: np.ndarray = np.empty((0, 0), dtype=np.float32)
         self.sub_issues_meta: list[dict[str, Any]] = []
         self.hazard_vecs: np.ndarray = np.empty((0, 0), dtype=np.float32)
+        self.hazard_anchors: list[str] = []
         self.non_civic_vecs: np.ndarray = np.empty((0, 0), dtype=np.float32)
         self.demo_cache_vecs: np.ndarray = np.empty((0, 0), dtype=np.float32)
         self.demo_cache_meta: list[dict[str, Any]] = []
@@ -440,6 +482,7 @@ class RadarStore:
         self.id_to_index: dict[str, int] = {}
         self.live_state: dict[str, Any] = {
             "status_overrides": {},
+            "resolution_notes": {},
             "upvotes": {},
             "new_complaints": [],
         }
@@ -475,6 +518,7 @@ class RadarStore:
         if taxonomy_path is not None:
             with open(taxonomy_path, "r", encoding="utf-8") as f:
                 taxonomy = json.load(f)
+            self.hazard_anchors = list(taxonomy.get("emergency_hazard_anchors", []))
             self.dept_info = {
                 name: {
                     "code": info["code"],
@@ -577,6 +621,7 @@ class RadarStore:
                 state["new_complaints"] = json.load(f)
             self.live_state = {
                 "status_overrides": dict(state.get("status_overrides", {})),
+                "resolution_notes": dict(state.get("resolution_notes", {})),
                 "upvotes": dict(state.get("upvotes", {})),
                 "new_complaints": list(state["new_complaints"]),
             }
@@ -584,6 +629,7 @@ class RadarStore:
         else:
             self.live_state = {
                 "status_overrides": dict(state.get("status_overrides", {})),
+                "resolution_notes": dict(state.get("resolution_notes", {})),
                 "upvotes": dict(state.get("upvotes", {})),
                 "new_complaints": list(state.get("new_complaints", [])),
             }
@@ -659,6 +705,11 @@ class RadarStore:
             idx = self.id_to_index.get(cid)
             if idx is not None:
                 self.records[idx]["status"] = str(status)
+
+        for cid, note in self.live_state.get("resolution_notes", {}).items():
+            idx = self.id_to_index.get(cid)
+            if idx is not None:
+                self.records[idx]["resolution_note"] = str(note)
 
         for cid, count in self.live_state["upvotes"].items():
             idx = self.id_to_index.get(cid)
@@ -987,7 +1038,9 @@ async def analyze_complaint(req: AnalyzeRequest) -> AnalyzeResponse:
             confidence=round(max(0.0, float(sub_scores[best_local])) * 100.0, 2),
         )
 
-    hazard_score = float(np.max(store.hazard_vecs @ q_vec))
+    hazard_sims = store.hazard_vecs @ q_vec
+    best_hazard_idx = int(np.argmax(hazard_sims))
+    hazard_score = float(hazard_sims[best_hazard_idx])
 
     with store.lock:
         embeddings = store.embeddings
@@ -1129,6 +1182,34 @@ async def analyze_complaint(req: AnalyzeRequest) -> AnalyzeResponse:
             store._save_live_state_locked()
             submitted = True
 
+    explainability = ExplainabilityPayload(
+        top_departments=[
+            ExplainabilityDeptScore(
+                department=d.department,
+                score=d.score,
+            )
+            for d in top_departments[:3]
+        ],
+        matched_hazard=(
+            MatchedHazard(
+                code=sub_issue_match.id if sub_issue_match else f"HAZ-{best_hazard_idx + 1:02d}",
+                label=(
+                    store.hazard_anchors[best_hazard_idx][:72]
+                    if best_hazard_idx < len(store.hazard_anchors)
+                    else "Critical Civic Safety Hazard"
+                ),
+                score=round(hazard_score, 4),
+            )
+            if (not is_out_of_scope and priority == "CRITICAL")
+            else None
+        ),
+        out_of_scope_reason=(
+            f"Non-Civic Query {personal_score * 100:.1f}% vs. Top Department {top_dept_score * 100:.1f}% (Civic Threshold 62.0%)."
+            if is_out_of_scope
+            else None
+        ),
+    )
+
     return AnalyzeResponse(
         department=winning_dept,
         department_code=winning_code,
@@ -1142,6 +1223,7 @@ async def analyze_complaint(req: AnalyzeRequest) -> AnalyzeResponse:
         top_departments=top_departments,
         sub_issue=sub_issue_match,
         twins=twins,
+        explainability=explainability,
         submitted=submitted,
         ticket_id=ticket_id,
         created_at=submitted_created_at,
@@ -1437,6 +1519,76 @@ def update_status(req: UpdateStatusRequest) -> UpdateStatusResponse:
         updated_count=len(updated_ids),
         updated_ids=updated_ids,
         not_found_ids=not_found_ids,
+    )
+
+
+@app.patch("/api/tickets/status", response_model=TicketStatusPatchResponse)
+def patch_tickets_status(req: TicketStatusPatchRequest) -> TicketStatusPatchResponse:
+    updated_ids: list[str] = []
+    note = req.resolution_note.strip()
+
+    with store.lock:
+        for raw_id in req.ticket_ids:
+            cid = raw_id.strip()
+            idx = store.id_to_index.get(cid)
+            if idx is None:
+                continue
+            store.records[idx]["status"] = req.status
+            store.live_state["status_overrides"][cid] = req.status
+            if note:
+                store.records[idx]["resolution_note"] = note
+                store.live_state.setdefault("resolution_notes", {})[cid] = note
+            updated_ids.append(cid)
+
+        if updated_ids:
+            updated_set = set(updated_ids)
+            for item in store.live_state["new_complaints"]:
+                if item["complaint_id"] in updated_set:
+                    item["status"] = req.status
+                    if note:
+                        item["resolution_note"] = note
+            store._save_live_state_locked()
+
+    if not updated_ids:
+        raise HTTPException(
+            status_code=404,
+            detail="None of the provided ticket_ids were found.",
+        )
+
+    return TicketStatusPatchResponse(
+        updated_count=len(updated_ids),
+        status=req.status,
+        ticket_ids=updated_ids,
+    )
+
+
+@app.get("/api/tickets/{ticket_id}", response_model=TicketDetailResponse)
+def get_ticket_detail(ticket_id: str) -> TicketDetailResponse:
+    cid = ticket_id.strip()
+    with store.lock:
+        idx = store.id_to_index.get(cid)
+        if idx is None:
+            raise HTTPException(
+                status_code=404, detail=f"Ticket '{cid}' not found."
+            )
+        rec = store.records[idx]
+        q_vec = store.embeddings[idx]
+        live_indices = store.get_scope_indices("live")
+        if idx in live_indices and len(live_indices) > 1:
+            sims = store.embeddings[live_indices] @ q_vec
+            cluster_size = int(np.sum(sims >= 0.80))
+        else:
+            cluster_size = 1
+
+    return TicketDetailResponse(
+        ticket_id=rec["complaint_id"],
+        status=rec.get("status", "Open"),
+        department=rec["department"],
+        severity=rec.get("priority", "ROUTINE"),
+        location=rec.get("location_label", rec["ward"]),
+        created_at=str(rec.get("created_at") or rec.get("date", "")),
+        resolution_note=str(rec.get("resolution_note", "")),
+        cluster_size=max(1, cluster_size),
     )
 
 
