@@ -1,0 +1,240 @@
+[
+  {
+    "query_id": "Q01",
+    "language": "Bengali",
+    "script": "Bengali",
+    "pair_group": "pair_electric_wire",
+    "expected_department": "Electricity",
+    "expected_out_of_scope": false,
+    "request": {
+      "citizen_name": "Arindam Chatterjee",
+      "state": "West Bengal",
+      "city_or_pin": "Howrah",
+      "landmark": "Shibpur Bazar",
+      "text": "হাওড়া শিবপুর বাজারে রাস্তার পাশে হাই ভোল্টেজ ইলেকট্রিক তার বিপজ্জনকভাবে ঝুলছে",
+      "threshold": 0.78,
+      "submit": false
+    }
+  },
+  {
+    "query_id": "Q02",
+    "language": "English",
+    "script": "Latin",
+    "pair_group": "pair_electric_wire",
+    "expected_department": "Electricity",
+    "expected_out_of_scope": false,
+    "request": {
+      "citizen_name": "Sourav Sengupta",
+      "state": "West Bengal",
+      "city_or_pin": "Howrah",
+      "landmark": "Shibpur Market Road",
+      "text": "A live high-voltage electrical wire is dangling dangerously beside the main market road in Shibpur Howrah",
+      "threshold": 0.78,
+      "submit": false
+    }
+  },
+  {
+    "query_id": "Q03",
+    "language": "Hindi",
+    "script": "Devanagari",
+    "pair_group": "pair_water_pipe",
+    "expected_department": "Water Supply",
+    "expected_out_of_scope": false,
+    "request": {
+      "citizen_name": "Rameshwar Tiwari",
+      "state": "Bihar",
+      "city_or_pin": "Patna",
+      "landmark": "Kankarbagh Main Road",
+      "text": "नगर निगम की मुख्य पानी की पाइपलाइन फट गई है और पिछले दो दिनों से गंदा पानी सड़क पर बह रहा है",
+      "threshold": 0.78,
+      "submit": false
+    }
+  },
+  {
+    "query_id": "Q04",
+    "language": "Hinglish",
+    "script": "Latin",
+    "pair_group": "pair_water_pipe",
+    "expected_department": "Water Supply",
+    "expected_out_of_scope": false,
+    "request": {
+      "citizen_name": "Ankit Verma",
+      "state": "Bihar",
+      "city_or_pin": "Patna",
+      "landmark": "Kankarbagh Sector 3",
+      "text": "Main water supply pipeline burst ho gayi hai aur pichle 2 din se ganda paani road par beh raha hai",
+      "threshold": 0.78,
+      "submit": false
+    }
+  },
+  {
+    "query_id": "Q05",
+    "language": "Tamil",
+    "script": "Tamil",
+    "pair_group": null,
+    "expected_department": "Roads & Infrastructure",
+    "expected_out_of_scope": false,
+    "request": {
+      "citizen_name": "Karthik Subramanian",
+      "state": "Tamil Nadu",
+      "city_or_pin": "Chennai",
+      "landmark": "Velachery Main Road",
+      "text": "சாலை நடுவே பெரிய பள்ளம் ஏற்பட்டுள்ளது, இருசக்கர வாகனங்கள் தினமும் விபத்தில் சிக்குகின்றன",
+      "threshold": 0.78,
+      "submit": false
+    }
+  },
+  {
+    "query_id": "Q06",
+    "language": "Marathi",
+    "script": "Devanagari",
+    "pair_group": null,
+    "expected_department": "Sanitation & Garbage",
+    "expected_out_of_scope": false,
+    "request": {
+      "citizen_name": "Snehal Kulkarni",
+      "state": "Maharashtra",
+      "city_or_pin": "Pune",
+      "landmark": "Kothrud Bus Stand",
+      "text": "आमच्या परिसरात आठ दिवसांपासून कचरा उचललेला नाही आणि सर्वत्र दुर्गंधी पसरली आहे",
+      "threshold": 0.78,
+      "submit": false
+    }
+  },
+  {
+    "query_id": "Q07",
+    "language": "Telugu",
+    "script": "Telugu",
+    "pair_group": null,
+    "expected_department": "Police & Law and Order",
+    "expected_out_of_scope": false,
+    "request": {
+      "citizen_name": "Srinivas Rao",
+      "state": "Telangana",
+      "city_or_pin": "Hyderabad",
+      "landmark": "Madhapur Colony",
+      "text": "రాత్రి వేళ మా కాలనీలో చైన్ స్నాచింగ్ మరియు దొంగతనాలు పెరిగాయి, పోలీసు గస్తీ అస్సలు లేదు",
+      "threshold": 0.78,
+      "submit": false
+    }
+  },
+  {
+    "query_id": "Q08",
+    "language": "Gujarati",
+    "script": "Gujarati",
+    "pair_group": null,
+    "expected_department": "Ration & Public Distribution System",
+    "expected_out_of_scope": false,
+    "request": {
+      "citizen_name": "Harshvardhan Patel",
+      "state": "Gujarat",
+      "city_or_pin": "Ahmedabad",
+      "landmark": "Maninagar",
+      "text": "અમારા વિસ્તારમાં રેશન દુકાનમાંથી આ મહિનાનું અનાજ મળ્યું નથી અને દુકાન બંધ રહે છે",
+      "threshold": 0.78,
+      "submit": false
+    }
+  },
+  {
+    "query_id": "Q09",
+    "language": "Banglish",
+    "script": "Latin",
+    "pair_group": null,
+    "expected_department": "Sanitation & Garbage",
+    "expected_out_of_scope": false,
+    "request": {
+      "citizen_name": "Subhajit Roy",
+      "state": "West Bengal",
+      "city_or_pin": "Kolkata",
+      "landmark": "Behala Chowrasta",
+      "text": "Para-r drain ta puro block hoye geche, brishti holei ghor-bari te nongra jol dhuke jacche",
+      "threshold": 0.78,
+      "submit": false
+    }
+  },
+  {
+    "query_id": "Q10",
+    "language": "English",
+    "script": "Latin",
+    "pair_group": null,
+    "expected_department": "Healthcare & Hospitals",
+    "expected_out_of_scope": false,
+    "request": {
+      "citizen_name": "Meenakshi Iyer",
+      "state": "Karnataka",
+      "city_or_pin": "Bengaluru",
+      "landmark": "Indiranagar PHC",
+      "text": "Government primary health centre has no rabies vaccine stock and emergency duty doctors are absent",
+      "threshold": 0.78,
+      "submit": false
+    }
+  },
+  {
+    "query_id": "Q11",
+    "language": "Hindi",
+    "script": "Devanagari",
+    "pair_group": null,
+    "expected_department": "Education & Schools",
+    "expected_out_of_scope": false,
+    "request": {
+      "citizen_name": "Pradeep Sharma",
+      "state": "Uttar Pradesh",
+      "city_or_pin": "Lucknow",
+      "landmark": "Alambagh Govt School",
+      "text": "सरकारी प्राथमिक स्कूल में पिछले एक महीने से शिक्षक नहीं आ रहे हैं और पढ़ाई पूरी तरह ठप है",
+      "threshold": 0.78,
+      "submit": false
+    }
+  },
+  {
+    "query_id": "Q12",
+    "language": "Bengali",
+    "script": "Bengali",
+    "pair_group": null,
+    "expected_department": "Roads & Infrastructure",
+    "expected_out_of_scope": false,
+    "request": {
+      "citizen_name": "Tapan Das",
+      "state": "West Bengal",
+      "city_or_pin": "Siliguri",
+      "landmark": "Sevoke Road",
+      "text": "পাড়ার সরকারি রাস্তায় বিরাট গর্ত হয়ে জল জমে আছে, স্কুলের বাচ্চারা প্রতিদিন পড়ে যাচ্ছে",
+      "threshold": 0.78,
+      "submit": false
+    }
+  },
+  {
+    "query_id": "Q13",
+    "language": "English",
+    "script": "Latin",
+    "pair_group": null,
+    "expected_department": "General Helpdesk (Manual Triage)",
+    "expected_out_of_scope": true,
+    "request": {
+      "citizen_name": "Rohit Nair",
+      "state": "Kerala",
+      "city_or_pin": "Kochi",
+      "landmark": "MG Road",
+      "text": "My phone screen broke and my girlfriend is angry with me today",
+      "threshold": 0.78,
+      "submit": false
+    }
+  },
+  {
+    "query_id": "Q14",
+    "language": "Hinglish",
+    "script": "Latin",
+    "pair_group": null,
+    "expected_department": "General Helpdesk (Manual Triage)",
+    "expected_out_of_scope": true,
+    "request": {
+      "citizen_name": "Vikram Malhotra",
+      "state": "Delhi",
+      "city_or_pin": "New Delhi",
+      "landmark": "Connaught Place",
+      "text": "India won the cricket match yesterday aur aaj raat ke dinner me biryani banaye kya",
+      "threshold": 0.78,
+      "submit": false
+    }
+  }
+]
