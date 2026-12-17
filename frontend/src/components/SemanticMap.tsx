@@ -12,9 +12,9 @@ import type { PriorityLevel, SemanticPoint } from "../types";
 import { detectScript } from "../utils/detectScript";
 import { formatIST } from "../utils/formatTime";
 
-const INDIA_CENTER: [number, number] = [22.5, 79.0];
+const INDIA_CENTER: [number, number] = [22.8, 82.8];
 const INDIA_ZOOM = 5;
-const INDIA_BOUNDS = L.latLngBounds([6.0, 67.5], [37.5, 98.0]);
+const INDIA_BOUNDS = L.latLngBounds([5.5, 66.0], [38.0, 99.0]);
 
 const STATE_FALLBACK_CENTERS: Record<string, [number, number]> = {
   "Andhra Pradesh": [15.9129, 79.74],
@@ -196,7 +196,7 @@ export function SemanticMap({ refreshSignal, isDark }: SemanticMapProps) {
     if (!map) return;
 
     if (stateVal === "ALL") {
-      map.fitBounds(INDIA_BOUNDS, { padding: [10, 10] });
+      map.setView(INDIA_CENTER, INDIA_ZOOM);
       return;
     }
 
@@ -226,24 +226,29 @@ export function SemanticMap({ refreshSignal, isDark }: SemanticMapProps) {
       const map = L.map(mapDivRef.current, {
         center: INDIA_CENTER,
         zoom: INDIA_ZOOM,
-        minZoom: 4,
+        minZoom: 4.5,
         maxZoom: 12,
         maxBounds: INDIA_BOUNDS,
         maxBoundsViscosity: 1.0,
         zoomControl: true,
       });
 
-      map.fitBounds(INDIA_BOUNDS, { padding: [10, 10] });
-
       const tiles = L.tileLayer(
-        "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+        "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}",
         {
-          attribution: "&copy; OpenStreetMap contributors",
-          minZoom: 4,
+          attribution: "Tiles &copy; Esri",
+          minZoom: 4.5,
           maxZoom: 12,
         }
       );
       tiles.addTo(map);
+      L.tileLayer(
+        "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}",
+        {
+          minZoom: 4.5,
+          maxZoom: 12,
+        }
+      ).addTo(map);
       tileLayerRef.current = tiles;
 
       markersLayerRef.current = L.layerGroup().addTo(map);
@@ -359,7 +364,7 @@ export function SemanticMap({ refreshSignal, isDark }: SemanticMapProps) {
         <div ref={mapDivRef} className="h-[560px] w-full rounded-lg" />
 
         {/* Compact Horizontal Intensity Legend in Bottom-Left */}
-        <div className="pointer-events-auto absolute bottom-4 left-4 z-[450] flex items-center gap-3 rounded-lg border border-[#E2E8F0] bg-white/95 px-3 py-1.5 text-[11px] font-semibold text-slate-700 backdrop-blur-xs dark:border-[#1E293B] dark:bg-[#111827]/95 dark:text-slate-200">
+        <div className="pointer-events-auto absolute bottom-4 left-4 z-[450] flex items-center gap-3 rounded-lg border border-[#E2E8F0] bg-white px-3 py-1.5 text-[11px] font-semibold text-slate-700 dark:border-[#1E293B] dark:bg-[#111827] dark:text-slate-200">
           <span className="text-[10px] font-bold tracking-wider text-slate-400 uppercase">
             Severity
           </span>
@@ -533,7 +538,7 @@ export function SemanticMap({ refreshSignal, isDark }: SemanticMapProps) {
                         </span>
                         {isIndic && (
                           <span className="rounded border border-indigo-200 bg-indigo-50 px-1.5 py-0.5 text-[10px] font-semibold text-indigo-700 dark:border-indigo-900/60 dark:bg-indigo-950/50 dark:text-indigo-300">
-                            Cross-Lingual
+                            Regional
                           </span>
                         )}
                       </div>

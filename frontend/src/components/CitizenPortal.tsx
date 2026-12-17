@@ -286,14 +286,14 @@ export function CitizenPortal({
         <div className="mb-5 border-b border-[#E2E8F0] pb-4 dark:border-[#1E293B]">
           <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#F97316]">
             <Languages strokeWidth={1.75} className="h-3.5 w-3.5" />
-            <span>22 Indian Languages &amp; Code-Mixed</span>
+            <span>22 Indian Languages</span>
           </div>
           <h1 className="mt-1.5 text-xl font-bold tracking-tight text-[#163C7A] dark:text-[#F8FAFC]">
-            Submit a Grievance
+            Report an Issue
           </h1>
           <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
-            Describe the issue in any regional language. Reports are routed to the
-            relevant department and matched with nearby citizens.
+            Describe the problem in any Indian language—Hindi, Bengali, Tamil,
+            English, or others.
           </p>
         </div>
 
@@ -446,13 +446,13 @@ export function CitizenPortal({
             />
           </div>
 
-          {/* Sample Queries */}
+          {/* Quick-fill sample queries */}
           {chips.length > 0 && (
-            <div className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-3.5 dark:border-[#1E293B] dark:bg-[#0B1120]">
-              <p className="mb-2 text-xs font-semibold text-slate-600 dark:text-slate-400">
-                Sample Queries
-              </p>
-              <div className="flex flex-wrap gap-1.5">
+            <div className="pt-0.5">
+              <div className="flex flex-wrap items-center gap-1.5">
+                <span className="mr-1 text-xs font-medium text-slate-500 dark:text-slate-400">
+                  Try a sample:
+                </span>
                 {chips.map((chip) => {
                   const selected = activeChipId === chip.id;
                   return (
@@ -460,12 +460,10 @@ export function CitizenPortal({
                       key={chip.id}
                       type="button"
                       onClick={() => handleChipClick(chip)}
-                      className={`rounded-md border px-2.5 py-1 text-xs font-medium transition ${
+                      className={`rounded-md px-2 py-1 text-xs font-medium transition ${
                         selected
-                          ? "border-[#163C7A] bg-[#163C7A] text-white dark:border-[#2563EB] dark:bg-[#2563EB]"
-                          : chip.is_spam
-                            ? "border-amber-200 bg-white text-[#D97706] hover:border-amber-300 dark:border-amber-900/60 dark:bg-[#111827] dark:text-amber-400"
-                            : "border-[#E2E8F0] bg-white text-slate-700 hover:border-[#163C7A] hover:text-[#163C7A] dark:border-[#1E293B] dark:bg-[#111827] dark:text-slate-300 dark:hover:border-[#3B82F6] dark:hover:text-white"
+                          ? "bg-[#163C7A] text-white dark:bg-[#2563EB]"
+                          : "bg-slate-100 text-slate-600 hover:bg-slate-200/80 hover:text-slate-900 dark:bg-[#0B1120] dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white"
                       }`}
                     >
                       {chip.label}
@@ -497,7 +495,7 @@ export function CitizenPortal({
               className="flex flex-1 items-center justify-center gap-2 rounded-lg bg-[#163C7A] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#112f61] disabled:cursor-not-allowed disabled:opacity-60 dark:bg-[#2563EB] dark:hover:bg-[#3B82F6]"
             >
               <Send strokeWidth={1.75} className="h-4 w-4 text-[#F97316]" />
-              <span>{submitting ? "Submitting..." : "Submit Grievance"}</span>
+              <span>{submitting ? "Submitting..." : "Report Issue"}</span>
             </button>
           </div>
         </form>
@@ -614,53 +612,45 @@ export function CitizenPortal({
             transition={{ duration: 0.25 }}
             className="rounded-xl border border-[#E2E8F0] bg-white p-6 transition-colors duration-300 dark:border-[#1E293B] dark:bg-[#111827] sm:p-7"
           >
-            <div className="mb-6">
-              <p className="text-xs font-semibold tracking-wide text-[#F97316] uppercase">
-                Routing Receipt
-              </p>
-              <h2 className="mt-1 text-lg font-bold tracking-tight text-[#163C7A] dark:text-[#F8FAFC]">
-                Citizen Grievance Intake
+            <div className="mb-4 border-b border-[#E2E8F0] pb-4 dark:border-[#1E293B]">
+              <h2 className="text-base font-bold tracking-tight text-[#163C7A] dark:text-[#F8FAFC]">
+                How Your Report Is Handled
               </h2>
               <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
-                Enter your complaint or select a regional sample to inspect department
-                routing, SLA targets, and related reports.
+                Enter your concern or choose a sample on the left to preview routing,
+                expected response time, and related local reports.
               </p>
             </div>
 
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+            <div className="divide-y divide-[#E2E8F0] dark:divide-[#1E293B]">
               {[
                 {
-                  step: "01",
-                  title: "Regional Input",
-                  desc: "Write in Hindi, Bengali, Tamil, Marathi, English, Hinglish, or any of 22 scheduled languages.",
+                  title: "Write in your language",
+                  desc: "Submit in Hindi, Bengali, Tamil, Marathi, English, or any of India's 22 scheduled languages.",
                 },
                 {
-                  step: "02",
-                  title: "Department Routing",
-                  desc: "Assigned to the responsible civic department, specific sub-issue, and response SLA.",
+                  title: "Automatic department routing",
+                  desc: "Your report is assigned to the responsible municipal department, specific issue, and service SLA.",
                 },
                 {
-                  step: "03",
-                  title: "Duplicate Linking",
-                  desc: "Matched with similar reports across India, prioritizing nearby city and PIN matches.",
+                  title: "Connected with nearby reports",
+                  desc: "Similar reports from your city or PIN area are linked together so recurring problems get priority.",
                 },
-              ].map((card) => (
-                <div
-                  key={card.step}
-                  className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-4 dark:border-[#1E293B] dark:bg-[#0B1120]"
-                >
-                  <div className="mb-2.5 font-mono text-xs font-bold text-[#F97316] tabular-nums">
-                    {card.step}
-                  </div>
-                  <h3 className="text-sm font-semibold tracking-tight text-slate-900 dark:text-[#F8FAFC]">
-                    {card.title}
+              ].map((row) => (
+                <div key={row.title} className="py-3.5 first:pt-1 last:pb-1">
+                  <h3 className="text-sm font-semibold text-slate-900 dark:text-[#F8FAFC]">
+                    {row.title}
                   </h3>
-                  <p className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-400">
-                    {card.desc}
+                  <p className="mt-0.5 text-xs leading-relaxed text-slate-600 dark:text-slate-400">
+                    {row.desc}
                   </p>
                 </div>
               ))}
             </div>
+
+            <p className="mt-5 border-t border-[#E2E8F0] pt-3.5 text-xs font-medium text-slate-500 dark:border-[#1E293B] dark:text-slate-400">
+              Powered by BharatGen Param 2 · 22 Scheduled Languages
+            </p>
           </motion.div>
         )}
 
@@ -677,7 +667,7 @@ export function CitizenPortal({
               <div>
                 <div className="inline-flex items-center gap-1.5 rounded-md border border-amber-200 bg-amber-50 px-2.5 py-0.5 text-[11px] font-semibold text-[#D97706] dark:border-amber-900/60 dark:bg-amber-950/50 dark:text-amber-400">
                   <span className="h-1.5 w-1.5 rounded-full bg-[#D97706]" />
-                  <span>Non-Civic Guardrail · Submission Blocked</span>
+                  <span>Not a civic issue</span>
                 </div>
                 <h2 className="mt-2.5 text-base font-bold tracking-tight text-slate-900 dark:text-[#F8FAFC]">
                   {result.rejection_reason ||
@@ -693,7 +683,7 @@ export function CitizenPortal({
                 </p>
                 {result.explainability?.out_of_scope_reason && (
                   <p className="mt-2.5 rounded-md border border-amber-200 bg-amber-50/70 px-3 py-1.5 font-mono text-[11px] text-amber-800 dark:border-amber-900/60 dark:bg-amber-950/40 dark:text-amber-300">
-                    Guardrail Evidence: {result.explainability.out_of_scope_reason}
+                    Score check: {result.explainability.out_of_scope_reason}
                   </p>
                 )}
               </div>
@@ -811,7 +801,7 @@ export function CitizenPortal({
               {result.explainability && (
                 <div className="mt-4 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-3.5 dark:border-[#1E293B] dark:bg-[#0B1120]">
                   <p className="mb-2 text-[11px] font-bold tracking-wider text-slate-500 uppercase dark:text-slate-400">
-                    Why Param 2 routed this
+                    Why this department was chosen
                   </p>
                   <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
                     {result.explainability.top_departments
@@ -854,7 +844,7 @@ export function CitizenPortal({
                   {result.explainability.matched_hazard && (
                     <div className="mt-2.5 inline-flex flex-wrap items-center gap-1.5 rounded-md border border-red-200 bg-red-50/80 px-2.5 py-1 text-[11px] font-semibold text-[#DC2626] tabular-nums dark:border-red-900/60 dark:bg-red-950/50 dark:text-red-400">
                       <span>
-                        Hazard Anchor: {result.explainability.matched_hazard.code}
+                        Safety alert: {result.explainability.matched_hazard.code}
                       </span>
                       <span>—</span>
                       <span className="font-normal">
@@ -918,11 +908,10 @@ export function CitizenPortal({
               <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
                 <div>
                   <h3 className="text-base font-bold tracking-tight text-[#163C7A] dark:text-[#F8FAFC]">
-                    Similar Reports
+                    Similar reports nearby
                   </h3>
                   <p className="text-xs text-slate-500 dark:text-slate-400">
-                    Matched across India by semantic similarity, prioritizing the same
-                    city, PIN, or ward.
+                    Reports from nearby citizens about the same problem.
                   </p>
                 </div>
                 {result.priority === "CRITICAL" && (
@@ -952,7 +941,7 @@ export function CitizenPortal({
                           <div className="mb-1.5 flex flex-wrap items-center gap-1.5">
                             {crossLingual.isCrossLingual && (
                               <span className="rounded border border-indigo-200 bg-indigo-50 px-2 py-0.5 text-[11px] font-semibold text-indigo-700 dark:border-indigo-900/60 dark:bg-indigo-950/50 dark:text-indigo-300">
-                                Cross-Lingual Match • {crossLingual.label}
+                                Matched from {crossLingual.label}
                               </span>
                             )}
                             <span className="rounded border border-[#E2E8F0] bg-white px-2 py-0.5 text-[11px] font-semibold text-[#163C7A] dark:border-[#1E293B] dark:bg-[#111827] dark:text-[#60A5FA]">

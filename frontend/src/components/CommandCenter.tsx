@@ -21,6 +21,7 @@ import {
   BarChart,
   CartesianGrid,
   Cell,
+  LabelList,
   ResponsiveContainer,
   Tooltip,
   XAxis,
@@ -29,7 +30,6 @@ import {
 import { api } from "../api";
 import {
   DEPARTMENT_COLORS,
-  getDepartmentColor,
   getLanguageLabel,
 } from "../constants";
 import type {
@@ -70,6 +70,12 @@ function getPriorityBadgeClass(priority: PriorityLevel): string {
     return "border-amber-200 bg-amber-50/70 text-[#D97706] dark:border-amber-900/60 dark:bg-amber-950/50 dark:text-amber-400";
   }
   return "border-emerald-200 bg-emerald-50/70 text-[#059669] dark:border-emerald-900/60 dark:bg-emerald-950/50 dark:text-emerald-400";
+}
+
+function getUrgencyLeftBorder(priority: PriorityLevel): string {
+  if (priority === "CRITICAL") return "border-l-4 border-l-red-600";
+  if (priority === "HIGH") return "border-l-4 border-l-amber-500";
+  return "border-l-4 border-l-slate-300 dark:border-l-slate-700";
 }
 
 interface CommandCenterProps {
@@ -443,8 +449,8 @@ export function CommandCenter({
 
       {/* 3-Tab Command Workspace */}
       <div className="rounded-xl border border-[#E2E8F0] bg-white transition-colors duration-300 dark:border-[#1E293B] dark:bg-[#111827]">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E2E8F0] px-4 py-2.5 dark:border-[#1E293B] sm:px-5">
-          <div className="flex items-center gap-1 overflow-x-auto">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E2E8F0] px-4 pt-2.5 dark:border-[#1E293B] sm:px-5">
+          <div className="flex flex-wrap items-center gap-1 overflow-visible">
             {workspaceTabs.map((tab) => {
               const Icon = tab.icon;
               const isActive = workspaceTab === tab.id;
@@ -453,7 +459,7 @@ export function CommandCenter({
                   key={tab.id}
                   type="button"
                   onClick={() => setWorkspaceTab(tab.id)}
-                  className={`relative flex shrink-0 items-center gap-2 rounded-lg px-3.5 py-2 text-xs font-semibold tracking-tight transition-colors sm:text-sm ${
+                  className={`relative flex shrink-0 items-center gap-2 px-3.5 pt-1.5 pb-3 text-xs font-semibold tracking-tight transition-colors sm:text-sm ${
                     isActive
                       ? "text-[#163C7A] dark:text-[#F8FAFC]"
                       : "text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200"
@@ -477,15 +483,15 @@ export function CommandCenter({
                     <motion.span
                       layoutId="commandWorkspaceUnderline"
                       transition={{ type: "spring", stiffness: 420, damping: 32 }}
-                      className="absolute right-2 -bottom-2.5 left-2 h-0.5 rounded-full bg-[#163C7A] dark:bg-[#3B82F6]"
+                      className="absolute right-2 bottom-0 left-2 h-0.5 rounded-full bg-[#163C7A] dark:bg-[#3B82F6]"
                     />
                   )}
                 </button>
               );
             })}
           </div>
-          <span className="hidden text-xs text-slate-400 dark:text-slate-500 sm:inline">
-            Live citizen grievances only
+          <span className="hidden pb-2 text-xs text-slate-400 dark:text-slate-500 sm:inline">
+            Live reports
           </span>
         </div>
 
@@ -611,20 +617,17 @@ export function CommandCenter({
                       return (
                         <div
                           key={ticket.complaint_id}
-                          className={`flex flex-col justify-between rounded-lg border p-4 transition ${
+                          className={`flex flex-col justify-between rounded-lg border p-5 transition ${
                             isJustSubmitted
-                              ? "border-[#F97316] bg-orange-50/30 dark:border-[#F97316]/80 dark:bg-orange-950/20"
-                              : "border-[#E2E8F0] bg-[#F8FAFC]/50 hover:border-slate-300 hover:bg-white dark:border-[#1E293B] dark:bg-[#0B1120] dark:hover:border-slate-700 dark:hover:bg-[#0F172A]"
+                              ? "border-[#F97316] border-l-4 border-l-[#F97316] bg-orange-50/30 dark:border-[#F97316]/80 dark:bg-orange-950/20"
+                              : `border-[#E2E8F0] ${getUrgencyLeftBorder(
+                                  ticket.priority
+                                )} bg-[#F8FAFC]/50 hover:border-slate-300 hover:bg-white dark:border-[#1E293B] dark:bg-[#0B1120] dark:hover:border-slate-700 dark:hover:bg-[#0F172A]`
                           }`}
                         >
                           <div>
                             <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-                              <div className="flex flex-wrap items-center gap-1.5">
-                                {isJustSubmitted && (
-                                  <span className="rounded border border-orange-300 bg-orange-50 px-2 py-0.5 text-[10px] font-bold tracking-wide text-[#F97316] uppercase dark:border-orange-800 dark:bg-orange-950/60">
-                                    Just Submitted
-                                  </span>
-                                )}
+                              <div className="flex flex-wrap items-center gap-2">
                                 <span
                                   className={`inline-flex items-center gap-1.5 rounded border px-2 py-0.5 text-[11px] font-semibold ${getPriorityBadgeClass(
                                     ticket.priority
@@ -637,18 +640,12 @@ export function CommandCenter({
                                   />
                                   {ticket.priority}
                                 </span>
-                                <span className="rounded border border-[#E2E8F0] bg-white px-2 py-0.5 text-[11px] font-semibold text-[#163C7A] dark:border-[#1E293B] dark:bg-[#111827] dark:text-[#60A5FA]">
-                                  {getLanguageLabel(ticket.language)}
-                                </span>
-                                <span className="inline-flex items-center gap-1 rounded border border-[#E2E8F0] bg-white px-2 py-0.5 text-[11px] font-medium text-slate-600 tabular-nums dark:border-[#1E293B] dark:bg-[#111827] dark:text-slate-300">
-                                  <Clock
-                                    strokeWidth={1.75}
-                                    className="h-3 w-3 text-[#163C7A] dark:text-[#60A5FA]"
-                                  />
-                                  SLA: {ticket.sla}
+                                <span className="text-xs font-medium text-slate-500 tabular-nums dark:text-slate-400">
+                                  {getLanguageLabel(ticket.language)} · SLA: {ticket.sla}
+                                  {isJustSubmitted ? " · Just Submitted" : ""}
                                 </span>
                               </div>
-                              <span className="font-mono text-[11px] font-semibold text-slate-400 tabular-nums">
+                              <span className="rounded border border-[#E2E8F0] bg-white px-2 py-0.5 font-mono text-[11px] font-semibold text-slate-600 tabular-nums dark:border-[#1E293B] dark:bg-[#111827] dark:text-slate-300">
                                 {ticket.complaint_id}
                               </span>
                             </div>
@@ -765,12 +762,12 @@ export function CommandCenter({
                 {loadingStats && !stats ? (
                   <div className="h-[390px] w-full animate-pulse rounded-lg bg-slate-100 dark:bg-slate-800" />
                 ) : (
-                  <div className="h-[390px] w-full">
+                  <div className="h-[410px] w-full">
                     <ResponsiveContainer width="100%" height="100%">
                       <BarChart
                         data={departmentChartData}
                         layout="vertical"
-                        margin={{ top: 4, right: 24, left: 10, bottom: 4 }}
+                        margin={{ top: 4, right: 44, left: 8, bottom: 4 }}
                       >
                         <CartesianGrid
                           strokeDasharray="3 3"
@@ -788,8 +785,8 @@ export function CommandCenter({
                         />
                         <YAxis
                           type="category"
-                          dataKey="shortName"
-                          width={180}
+                          dataKey="department"
+                          width={230}
                           tick={{
                             fontSize: 11,
                             fill: isDark ? "#E2E8F0" : "#334155",
@@ -802,7 +799,7 @@ export function CommandCenter({
                           cursor={{
                             fill: isDark
                               ? "rgba(59, 130, 246, 0.08)"
-                              : "rgba(22, 60, 122, 0.04)",
+                              : "rgba(30, 58, 138, 0.05)",
                           }}
                           contentStyle={{
                             borderRadius: "8px",
@@ -823,9 +820,6 @@ export function CommandCenter({
                             `${value} complaints`,
                             "Volume",
                           ]}
-                          labelFormatter={(_, payload) =>
-                            payload?.[0]?.payload?.department ?? ""
-                          }
                         />
                         <Bar
                           dataKey="count"
@@ -840,16 +834,29 @@ export function CommandCenter({
                             }
                           }}
                         >
-                          {departmentChartData.map((item) => (
+                          {departmentChartData.map((item, idx) => (
                             <Cell
                               key={item.department}
                               fill={
                                 selectedDept === item.department
-                                  ? "#F97316"
-                                  : getDepartmentColor(item.department)
+                                  ? "#3B82F6"
+                                  : idx === 0
+                                    ? "#EA580C"
+                                    : isDark
+                                      ? "#2563EB"
+                                      : "#1E3A8A"
                               }
                             />
                           ))}
+                          <LabelList
+                            dataKey="count"
+                            position="right"
+                            style={{
+                              fontSize: "11px",
+                              fontWeight: 600,
+                              fill: isDark ? "#CBD5E1" : "#334155",
+                            }}
+                          />
                         </Bar>
                       </BarChart>
                     </ResponsiveContainer>
@@ -869,11 +876,11 @@ export function CommandCenter({
                 <div className="mb-4 flex flex-col justify-between gap-3 xl:flex-row xl:items-center">
                   <div>
                     <h2 className="text-base font-bold tracking-tight text-[#163C7A] dark:text-[#F8FAFC]">
-                      Duplicate Surge Clusters
+                      Grouped Reports
                     </h2>
                     <p className="text-xs text-slate-500 dark:text-slate-400">
-                      Related citizen reports grouped across languages. Expand any
-                      cluster to inspect its merged complaints.
+                      Similar reports grouped across languages. Resolve an entire
+                      group in one click.
                     </p>
                   </div>
 
@@ -998,16 +1005,17 @@ export function CommandCenter({
                       return (
                         <div
                           key={cluster.cluster_id}
-                          className="flex flex-col justify-between rounded-xl border border-[#E2E8F0] bg-[#F8FAFC]/50 p-4 transition hover:border-slate-300 hover:bg-white dark:border-[#1E293B] dark:bg-[#0B1120] dark:hover:border-slate-700 dark:hover:bg-[#0F172A]"
+                          className={`flex flex-col justify-between rounded-xl border border-[#E2E8F0] p-5 transition hover:border-slate-300 hover:bg-white dark:border-[#1E293B] dark:bg-[#0B1120] dark:hover:border-slate-700 dark:hover:bg-[#0F172A] ${
+                            cluster.is_emergency
+                              ? "border-l-4 border-l-red-600 bg-[#F8FAFC]/50"
+                              : "border-l-4 border-l-slate-300 bg-[#F8FAFC]/50 dark:border-l-slate-700"
+                          }`}
                         >
                           <div>
                             <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-                              <div className="flex flex-wrap items-center gap-1.5">
+                              <div className="flex flex-wrap items-center gap-2">
                                 <span className="rounded bg-[#163C7A] px-2 py-0.5 font-mono text-[11px] font-semibold text-white tabular-nums dark:bg-[#2563EB]">
                                   {cluster.cluster_id}
-                                </span>
-                                <span className="rounded border border-orange-200 bg-orange-50 px-2 py-0.5 text-[11px] font-semibold text-[#F97316] tabular-nums dark:border-orange-900/60 dark:bg-orange-950/40">
-                                  {cluster.count} reports
                                 </span>
                                 {cluster.is_emergency && (
                                   <span className="inline-flex items-center gap-1 rounded border border-red-200 bg-red-50 px-2 py-0.5 text-[11px] font-semibold text-[#DC2626] dark:border-red-900/60 dark:bg-red-950/50 dark:text-red-400">
@@ -1015,11 +1023,9 @@ export function CommandCenter({
                                     Emergency
                                   </span>
                                 )}
-                                {Object.keys(cluster.languages).length > 1 && (
-                                  <span className="rounded border border-indigo-200 bg-indigo-50 px-2 py-0.5 text-[11px] font-semibold text-indigo-700 dark:border-indigo-900/60 dark:bg-indigo-950/50 dark:text-indigo-300">
-                                    Cross-Lingual Match
-                                  </span>
-                                )}
+                                <span className="text-xs font-medium text-slate-500 tabular-nums dark:text-slate-400">
+                                  {cluster.count} reports
+                                </span>
                               </div>
 
                               <button
@@ -1037,25 +1043,24 @@ export function CommandCenter({
                               {cluster.medoid_text}
                             </p>
 
-                            <div className="mt-3 flex flex-wrap items-center gap-1.5">
-                              <span className="inline-flex items-center gap-1 rounded border border-[#E2E8F0] bg-white px-2 py-0.5 text-[11px] font-medium text-slate-700 dark:border-[#1E293B] dark:bg-[#111827] dark:text-slate-300">
-                                <MapPin
-                                  strokeWidth={1.75}
-                                  className="h-3 w-3 text-[#F97316]"
-                                />
+                            <p className="mt-2.5 flex flex-wrap items-center gap-1.5 text-xs text-slate-500 tabular-nums dark:text-slate-400">
+                              <MapPin
+                                strokeWidth={1.75}
+                                className="h-3.5 w-3.5 shrink-0 text-[#F97316]"
+                              />
+                              <span className="font-medium text-slate-700 dark:text-slate-300">
                                 {cluster.location_label || cluster.top_ward}
                               </span>
-                              {Object.entries(cluster.languages).map(
-                                ([lang, count]) => (
-                                  <span
-                                    key={lang}
-                                    className="rounded border border-[#E2E8F0] bg-white px-2 py-0.5 text-[11px] font-medium text-slate-600 tabular-nums dark:border-[#1E293B] dark:bg-[#111827] dark:text-slate-300"
-                                  >
-                                    {getLanguageLabel(lang)}: {count}
-                                  </span>
-                                )
-                              )}
-                            </div>
+                              <span>·</span>
+                              <span>
+                                {Object.entries(cluster.languages)
+                                  .map(
+                                    ([lang, count]) =>
+                                      `${getLanguageLabel(lang)}: ${count}`
+                                  )
+                                  .join(" · ")}
+                              </span>
+                            </p>
 
                             {/* Expandable Merged Reports */}
                             {cluster.members && cluster.members.length > 0 && (
@@ -1104,7 +1109,7 @@ export function CommandCenter({
                                           <div className="mb-1 flex flex-wrap items-center gap-1.5 text-[10px]">
                                             {crossLingual.isCrossLingual && (
                                               <span className="rounded border border-indigo-200 bg-indigo-50 px-1.5 py-0.5 font-semibold text-indigo-700 dark:border-indigo-900/60 dark:bg-indigo-950/50 dark:text-indigo-300">
-                                                Cross-Lingual Match •{" "}
+                                                Matched from{" "}
                                                 {crossLingual.label}
                                               </span>
                                             )}
