@@ -7,7 +7,7 @@
     "landmark": "Shibpur Tram Depot",
     "language": "bn",
     "complaint_text": "হাওড়া শিবপুর ট্রাম ডিপোর কাছে রাস্তায় হাই ভোল্টেজ ইলেকট্রিক তার নিচে ঝুলছে, যেকোনো সময় শক লাগার বিপদ।",
-    "status": "Pending",
+    "status": "Open",
     "date": "2026-12-16",
     "embed_text": "হাওড়া শিবপুর ট্রাম ডিপোর কাছে রাস্তায় হাই ভোল্টেজ ইলেকট্রিক তার নিচে ঝুলছে, যেকোনো সময় শক লাগার বিপদ।",
     "ward": "Howrah, West Bengal",
@@ -2074,7 +2074,12 @@
       -0.04198247194290161,
       0.01565803401172161
     ],
-    "created_at": "2026-12-16T23:15:00+05:30"
+    "created_at": "2026-12-16T23:15:00+05:30",
+    "pincode": "711101",
+    "city": "Howrah",
+    "locality": "Shibpur Tram Depot",
+    "location": "Howrah, West Bengal - 711101",
+    "resolution_note": ""
   },
   {
     "complaint_id": "JV-20261216-0002",
@@ -2084,7 +2089,7 @@
     "landmark": "Kadamtala Market",
     "language": "banglish",
     "complaint_text": "Howrah Kadamtala bazar er kache live electric wire jhulche, rastay current lagar bhoy ache.",
-    "status": "Pending",
+    "status": "Open",
     "date": "2026-12-16",
     "embed_text": "Howrah Kadamtala bazar er kache live electric wire jhulche, rastay current lagar bhoy ache.",
     "ward": "Howrah, West Bengal",
@@ -4151,7 +4156,12 @@
       -0.015437658876180649,
       0.01746523007750511
     ],
-    "created_at": "2026-12-16T22:33:00+05:30"
+    "created_at": "2026-12-16T22:33:00+05:30",
+    "pincode": "711101",
+    "city": "Howrah",
+    "locality": "Kadamtala Market",
+    "location": "Howrah, West Bengal - 711101",
+    "resolution_note": ""
   },
   {
     "complaint_id": "JV-20261216-0003",
@@ -4161,7 +4171,7 @@
     "landmark": "Boring Road Crossing",
     "language": "hi",
     "complaint_text": "पटना बोरिंग रोड चौराहे के पास खुला मैनहोल है और बिना बैरिकेड का गहरा गड्ढा है, रात में दुर्घटना हो रही है।",
-    "status": "Pending",
+    "status": "Open",
     "date": "2026-12-16",
     "embed_text": "पटना बोरिंग रोड चौराहे के पास खुला मैनहोल है और बिना बैरिकेड का गहरा गड्ढा है, रात में दुर्घटना हो रही है।",
     "ward": "Patna, Bihar",
@@ -6228,7 +6238,12 @@
       -0.031875189393758774,
       -0.0016212440095841885
     ],
-    "created_at": "2026-12-16T20:57:00+05:30"
+    "created_at": "2026-12-16T20:57:00+05:30",
+    "pincode": "800001",
+    "city": "Patna",
+    "locality": "Boring Road Crossing",
+    "location": "Patna, Bihar - 800001",
+    "resolution_note": ""
   },
   {
     "complaint_id": "JV-20261216-0004",
@@ -6238,7 +6253,7 @@
     "landmark": "Dadar West Station",
     "language": "mr",
     "complaint_text": "मुंबई दादर पश्चिमेला नळाला गेल्या ५ दिवसांपासून गढूळ आणि दुर्गंधीयुक्त सीवरमिश्रित पिण्याचे पाणी येत आहे.",
-    "status": "Action Taken",
+    "status": "In Progress",
     "date": "2026-12-16",
     "embed_text": "मुंबई दादर पश्चिमेला नळाला गेल्या ५ दिवसांपासून गढूळ आणि दुर्गंधीयुक्त सीवरमिश्रित पिण्याचे पाणी येत आहे.",
     "ward": "Mumbai, Maharashtra",
@@ -8305,7 +8320,12 @@
       0.0012928679352626204,
       0.012164267711341381
     ],
-    "created_at": "2026-12-16T19:39:00+05:30"
+    "created_at": "2026-12-16T19:39:00+05:30",
+    "pincode": "400028",
+    "city": "Mumbai",
+    "locality": "Dadar West Station",
+    "location": "Mumbai, Maharashtra - 400028",
+    "resolution_note": ""
   },
   {
     "complaint_id": "JV-20261216-0005",
@@ -8315,7 +8335,7 @@
     "landmark": "Whitefield Main Road",
     "language": "kn",
     "complaint_text": "ಬೆಂಗಳೂರು ವೈಟ್‌ಫೀಲ್ಡ್ ಮುಖ್ಯ ರಸ್ತೆಯಲ್ಲಿ ದೊಡ್ಡ ಗುಂಡಿಗಳಿದ್ದು, ಮಳೆ ನೀರು ನಿಂತು ವಾಹನ ಸವಾರರಿಗೆ ಅಪಘಾತವಾಗುತ್ತಿದೆ.",
-    "status": "Pending",
+    "status": "Open",
     "date": "2026-12-16",
     "embed_text": "ಬೆಂಗಳೂರು ವೈಟ್‌ಫೀಲ್ಡ್ ಮುಖ್ಯ ರಸ್ತೆಯಲ್ಲಿ ದೊಡ್ಡ ಗುಂಡಿಗಳಿದ್ದು, ಮಳೆ ನೀರು ನಿಂತು ವಾಹನ ಸವಾರರಿಗೆ ಅಪಘಾತವಾಗುತ್ತಿದೆ.",
     "ward": "Bengaluru, Karnataka",
@@ -10382,7 +10402,12 @@
       -0.026159321889281273,
       -0.008933046832680702
     ],
-    "created_at": "2026-12-16T17:21:00+05:30"
+    "created_at": "2026-12-16T17:21:00+05:30",
+    "pincode": "560066",
+    "city": "Bengaluru",
+    "locality": "Whitefield Main Road",
+    "location": "Bengaluru, Karnataka - 560066",
+    "resolution_note": ""
   },
   {
     "complaint_id": "JV-20261216-0006",
@@ -10392,7 +10417,7 @@
     "landmark": "T. Nagar Bus Stand",
     "language": "ta",
     "complaint_text": "சென்னை தி.நகர் பகுதியில் குப்பைத் தொட்டிகள் நிரம்பி வழிகின்றன, துர்நாற்றம் வீசுகிறது.",
-    "status": "Pending",
+    "status": "Open",
     "date": "2026-12-16",
     "embed_text": "சென்னை தி.நகர் பகுதியில் குப்பைத் தொட்டிகள் நிரம்பி வழிகின்றன, துர்நாற்றம் வீசுகிறது.",
     "ward": "Chennai, Tamil Nadu",
@@ -12459,7 +12484,12 @@
       0.0041009364649653435,
       0.0010790243977680802
     ],
-    "created_at": "2026-12-16T15:45:00+05:30"
+    "created_at": "2026-12-16T15:45:00+05:30",
+    "pincode": "600017",
+    "city": "Chennai",
+    "locality": "T. Nagar Bus Stand",
+    "location": "Chennai, Tamil Nadu - 600017",
+    "resolution_note": ""
   },
   {
     "complaint_id": "JV-20261216-0007",
@@ -12469,7 +12499,7 @@
     "landmark": "Ameerpet Metro Gate",
     "language": "te",
     "complaint_text": "హైదరాబాద్ అమీర్‌పేట ప్రభుత్వ ఆసుపత్రిలో ఎమర్జెన్సీ వార్డులో డాక్టర్ అందుబాటులో లేరు, రోగులకు చికిత్స అందడం లేదు.",
-    "status": "Pending",
+    "status": "Open",
     "date": "2026-12-16",
     "embed_text": "హైదరాబాద్ అమీర్‌పేట ప్రభుత్వ ఆసుపత్రిలో ఎమర్జెన్సీ వార్డులో డాక్టర్ అందుబాటులో లేరు, రోగులకు చికిత్స అందడం లేదు.",
     "ward": "Hyderabad, Telangana",
@@ -14536,7 +14566,12 @@
       -0.010089762508869171,
       0.029920164495706558
     ],
-    "created_at": "2026-12-16T13:15:00+05:30"
+    "created_at": "2026-12-16T13:15:00+05:30",
+    "pincode": "500016",
+    "city": "Hyderabad",
+    "locality": "Ameerpet Metro Gate",
+    "location": "Hyderabad, Telangana - 500016",
+    "resolution_note": ""
   },
   {
     "complaint_id": "JV-20261216-0008",
@@ -14546,7 +14581,7 @@
     "landmark": "Kothrud Depot",
     "language": "hinglish",
     "complaint_text": "Pune Kothrud area mein pichle 4 din se tap mein ganda sewage mixed drinking water aa raha hai, log bimar pad rahe hain.",
-    "status": "Pending",
+    "status": "Open",
     "date": "2026-12-16",
     "embed_text": "Pune Kothrud area mein pichle 4 din se tap mein ganda sewage mixed drinking water aa raha hai, log bimar pad rahe hain.",
     "ward": "Pune, Maharashtra",
@@ -16613,7 +16648,12 @@
       0.011156720109283924,
       0.014432588592171669
     ],
-    "created_at": "2026-12-16T10:33:00+05:30"
+    "created_at": "2026-12-16T10:33:00+05:30",
+    "pincode": "411038",
+    "city": "Pune",
+    "locality": "Kothrud Depot",
+    "location": "Pune, Maharashtra - 411038",
+    "resolution_note": ""
   },
   {
     "complaint_id": "JV-20261216-0009",
@@ -16623,7 +16663,7 @@
     "landmark": "Bapu Nagar Tehsil",
     "language": "hi_mixed",
     "complaint_text": "जयपुर तहसील ऑफिस में जमीन का दाखिल खारिज 2 महीने से पेंडिंग है, क्लर्क फाइल पास करने के लिए रिश्वत मांग रहा है।",
-    "status": "Pending",
+    "status": "Open",
     "date": "2026-12-16",
     "embed_text": "जयपुर तहसील ऑफिस में जमीन का दाखिल खारिज 2 महीने से पेंडिंग है, क्लर्क फाइल पास करने के लिए रिश्वत मांग रहा है।",
     "ward": "Jaipur, Rajasthan",
@@ -18690,7 +18730,12 @@
       0.005572802387177944,
       0.0014138835249468684
     ],
-    "created_at": "2026-12-16T07:57:00+05:30"
+    "created_at": "2026-12-16T07:57:00+05:30",
+    "pincode": "302015",
+    "city": "Jaipur",
+    "locality": "Bapu Nagar Tehsil",
+    "location": "Jaipur, Rajasthan - 302015",
+    "resolution_note": ""
   },
   {
     "complaint_id": "JV-20261216-0010",
@@ -18700,7 +18745,7 @@
     "landmark": "Navrangpura Cross Road",
     "language": "gu",
     "complaint_text": "અમદાવાદ નવરંગપુરામાં રસ્તા પરની સ્ટ્રીટ લાઇટો છેલ્લા અઠવાડિયાથી બંધ છે, રાત્રે અકસ્માતનો ભય રહે છે.",
-    "status": "Action Taken",
+    "status": "In Progress",
     "date": "2026-12-16",
     "embed_text": "અમદાવાદ નવરંગપુરામાં રસ્તા પરની સ્ટ્રીટ લાઇટો છેલ્લા અઠવાડિયાથી બંધ છે, રાત્રે અકસ્માતનો ભય રહે છે.",
     "ward": "Ahmedabad, Gujarat",
@@ -20767,7 +20812,12 @@
       -0.028581717982888222,
       0.012134942226111889
     ],
-    "created_at": "2026-12-16T05:27:00+05:30"
+    "created_at": "2026-12-16T05:27:00+05:30",
+    "pincode": "380009",
+    "city": "Ahmedabad",
+    "locality": "Navrangpura Cross Road",
+    "location": "Ahmedabad, Gujarat - 380009",
+    "resolution_note": ""
   },
   {
     "complaint_id": "JV-20261216-0011",
@@ -20777,7 +20827,7 @@
     "landmark": "Edappally Toll",
     "language": "ml",
     "complaint_text": "കൊച്ചി ഇടപ്പള്ളിയിൽ കുടിവെള്ള പൈപ്പ് പൊട്ടി റോഡിലൂടെ ശുദ്ധജലം പാഴാകുന്നു, ഉടൻ നന്നാക്കണം.",
-    "status": "Pending",
+    "status": "Open",
     "date": "2026-12-16",
     "embed_text": "കൊച്ചി ഇടപ്പള്ളിയിൽ കുടിവെള്ള പൈപ്പ് പൊട്ടി റോഡിലൂടെ ശുദ്ധജലം പാഴാകുന്നു, ഉടൻ നന്നാക്കണം.",
     "ward": "Kochi, Kerala",
@@ -22844,7 +22894,12 @@
       0.01052750926464796,
       0.018383383750915527
     ],
-    "created_at": "2026-12-16T02:39:00+05:30"
+    "created_at": "2026-12-16T02:39:00+05:30",
+    "pincode": "682024",
+    "city": "Kochi",
+    "locality": "Edappally Toll",
+    "location": "Kochi, Kerala - 682024",
+    "resolution_note": ""
   },
   {
     "complaint_id": "JV-20261216-0012",
@@ -22854,7 +22909,7 @@
     "landmark": "Paltan Bazar",
     "language": "as",
     "complaint_text": "গুৱাহাটী পল্টন বজাৰত ডাঙৰ নৰ্দমা বন্ধ হৈ ৰাস্তাত লেতেৰা পানী জমা হৈছে।",
-    "status": "Pending",
+    "status": "Open",
     "date": "2026-12-15",
     "embed_text": "গুৱাহাটী পল্টন বজাৰত ডাঙৰ নৰ্দমা বন্ধ হৈ ৰাস্তাত লেতেৰা পানী জমা হৈছে।",
     "ward": "Guwahati, Assam",
@@ -24921,7 +24976,12 @@
       -0.010528216138482094,
       0.0016360554145649076
     ],
-    "created_at": "2026-12-15T23:21:00+05:30"
+    "created_at": "2026-12-15T23:21:00+05:30",
+    "pincode": "781008",
+    "city": "Guwahati",
+    "locality": "Paltan Bazar",
+    "location": "Guwahati, Assam - 781008",
+    "resolution_note": ""
   },
   {
     "complaint_id": "JV-20261216-0013",
@@ -24931,7 +24991,7 @@
     "landmark": "Hazratganj Chowk",
     "language": "hinglish",
     "complaint_text": "Lucknow Hazratganj mein school girls ke saath evening mein eve teasing aur harassment ho raha hai, police patrol zaroori hai.",
-    "status": "Pending",
+    "status": "Open",
     "date": "2026-12-15",
     "embed_text": "Lucknow Hazratganj mein school girls ke saath evening mein eve teasing aur harassment ho raha hai, police patrol zaroori hai.",
     "ward": "Lucknow, Uttar Pradesh",
@@ -26998,7 +27058,12 @@
       0.012763355858623981,
       -0.018368909135460854
     ],
-    "created_at": "2026-12-15T20:45:00+05:30"
+    "created_at": "2026-12-15T20:45:00+05:30",
+    "pincode": "226001",
+    "city": "Lucknow",
+    "locality": "Hazratganj Chowk",
+    "location": "Lucknow, Uttar Pradesh - 226001",
+    "resolution_note": ""
   },
   {
     "complaint_id": "JV-20261216-0014",
@@ -27008,7 +27073,7 @@
     "landmark": "Lal Chowk",
     "language": "ur",
     "complaint_text": "سری نگر لال چوک کے قریب راشن ڈیلر کم گندم اور چاول دے رہا ہے اور اضافی پیسے مانگ رہا ہے۔",
-    "status": "Pending",
+    "status": "Open",
     "date": "2026-12-15",
     "embed_text": "سری نگر لال چوک کے قریب راشن ڈیلر کم گندم اور چاول دے رہا ہے اور اضافی پیسے مانگ رہا ہے۔",
     "ward": "Srinagar, Jammu and Kashmir",
@@ -29075,7 +29140,12 @@
       -0.002270967699587345,
       -0.006578654516488314
     ],
-    "created_at": "2026-12-15T17:09:00+05:30"
+    "created_at": "2026-12-15T17:09:00+05:30",
+    "pincode": "190001",
+    "city": "Srinagar",
+    "locality": "Lal Chowk",
+    "location": "Srinagar, Jammu and Kashmir - 190001",
+    "resolution_note": ""
   },
   {
     "complaint_id": "JV-20261216-0015",
@@ -31152,7 +31222,12 @@
       -0.012213656678795815,
       -0.0051939766854047775
     ],
-    "created_at": "2026-12-15T14:33:00+05:30"
+    "created_at": "2026-12-15T14:33:00+05:30",
+    "pincode": "462011",
+    "city": "Bhopal",
+    "locality": "MP Nagar Zone 2",
+    "location": "Bhopal, Madhya Pradesh - 462011",
+    "resolution_note": ""
   },
   {
     "complaint_id": "JV-20261216-0016",
@@ -31162,7 +31237,7 @@
     "landmark": "Master Canteen Square",
     "language": "or",
     "complaint_text": "ଭୁବନେଶ୍ୱର ସରକାରୀ ସ୍କୁଲରେ ଛାତରୁ ପାଣି ଗଳୁଛି ଏବଂ ଶୌଚାଳୟ ଭଙ୍ଗା ଅଛି, ଛାତ୍ରଛାତ୍ରୀ ଅସୁବିଧାରେ ଅଛନ୍ତି।",
-    "status": "Pending",
+    "status": "Open",
     "date": "2026-12-15",
     "embed_text": "ଭୁବନେଶ୍ୱର ସରକାରୀ ସ୍କୁଲରେ ଛାତରୁ ପାଣି ଗଳୁଛି ଏବଂ ଶୌଚାଳୟ ଭଙ୍ଗା ଅଛି, ଛାତ୍ରଛାତ୍ରୀ ଅସୁବିଧାରେ ଅଛନ୍ତି।",
     "ward": "Bhubaneswar, Odisha",
@@ -33229,7 +33304,12 @@
       -0.005569558124989271,
       -0.014232815243303776
     ],
-    "created_at": "2026-12-15T11:15:00+05:30"
+    "created_at": "2026-12-15T11:15:00+05:30",
+    "pincode": "751001",
+    "city": "Bhubaneswar",
+    "locality": "Master Canteen Square",
+    "location": "Bhubaneswar, Odisha - 751001",
+    "resolution_note": ""
   },
   {
     "complaint_id": "JV-20261216-0017",
@@ -33239,7 +33319,7 @@
     "landmark": "Sector 17 Plaza",
     "language": "pa",
     "complaint_text": "ਚੰਡੀਗੜ੍ਹ ਸੈਕਟਰ 17 ਦਫਤਰ ਵਿੱਚ ਜਨਮ ਸਰਟੀਫਿਕੇਟ ਵਿੱਚ ਨਾਮ ਦੀ ਗਲਤੀ ਠੀਕ ਕਰਨ ਦੀ ਅਰਜ਼ੀ 3 ਹਫ਼ਤਿਆਂ ਤੋਂ ਪੈਂਡਿੰਗ ਹੈ।",
-    "status": "Pending",
+    "status": "Open",
     "date": "2026-12-15",
     "embed_text": "ਚੰਡੀਗੜ੍ਹ ਸੈਕਟਰ 17 ਦਫਤਰ ਵਿੱਚ ਜਨਮ ਸਰਟੀਫਿਕੇਟ ਵਿੱਚ ਨਾਮ ਦੀ ਗਲਤੀ ਠੀਕ ਕਰਨ ਦੀ ਅਰਜ਼ੀ 3 ਹਫ਼ਤਿਆਂ ਤੋਂ ਪੈਂਡਿੰਗ ਹੈ।",
     "ward": "Chandigarh, Chandigarh",
@@ -35306,7 +35386,12 @@
       0.016176097095012665,
       0.018834125250577927
     ],
-    "created_at": "2026-12-15T07:57:00+05:30"
+    "created_at": "2026-12-15T07:57:00+05:30",
+    "pincode": "160017",
+    "city": "Chandigarh",
+    "locality": "Sector 17 Plaza",
+    "location": "Chandigarh, Chandigarh - 160017",
+    "resolution_note": ""
   },
   {
     "complaint_id": "JV-20261216-0018",
@@ -35316,7 +35401,7 @@
     "landmark": "Kankarbagh Colony",
     "language": "hi_mixed",
     "complaint_text": "पटना कंकड़बाग में ट्रांसफार्मर से चिंगारी और धुआं निकल रहा है, कभी भी आग लग सकती है।",
-    "status": "Pending",
+    "status": "Open",
     "date": "2026-12-15",
     "embed_text": "पटना कंकड़बाग में ट्रांसफार्मर से चिंगारी और धुआं निकल रहा है, कभी भी आग लग सकती है।",
     "ward": "Patna, Bihar",
@@ -37383,6 +37468,11 @@
       -0.02376600168645382,
       0.0031863295007497072
     ],
-    "created_at": "2026-12-15T05:33:00+05:30"
+    "created_at": "2026-12-15T05:33:00+05:30",
+    "pincode": "800001",
+    "city": "Patna",
+    "locality": "Kankarbagh Colony",
+    "location": "Patna, Bihar - 800001",
+    "resolution_note": ""
   }
 ]

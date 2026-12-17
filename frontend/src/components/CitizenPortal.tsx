@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { motion } from "motion/react";
 import {
   AlertTriangle,
@@ -18,7 +18,6 @@ import {
   detectLocationMismatch,
   getLanguageLabel,
   INDIAN_STATES_AND_UTS,
-  STATE_CITIES,
 } from "../constants";
 import type {
   AnalyzeResponse,
@@ -38,15 +37,6 @@ function detectWardFromText(text: string): string {
   if (lower.includes("ward 21")) return "Ward 21 - South";
   if (lower.includes("sector 7")) return "Sector 7";
   return "";
-}
-
-function isValidGrievanceText(raw: string): boolean {
-  const trimmed = raw.trim();
-  if (trimmed.length < 10) return false;
-  const letters = trimmed.match(/\p{L}/gu) ?? [];
-  if (letters.length < 6) return false;
-  const uniqueChars = new Set(trimmed.replace(/\s+/g, "").toLowerCase()).size;
-  return uniqueChars >= 4;
 }
 
 function getPriorityStyle(priority: PriorityLevel): {
@@ -84,13 +74,44 @@ interface CitizenPortalProps {
   onViewInCommandCenter?: () => void;
 }
 
+const DEMO_CHIP_PINS: Record<string, string> = {
+  DEMO_BN: "700001",
+  DEMO_HI: "110001",
+  DEMO_TA: "600017",
+  DEMO_MR: "411038",
+  DEMO_HINGLISH: "500016",
+  DEMO_BANGLISH: "711101",
+  DEMO_EN: "800001",
+  DEMO_SPAM: "400001",
+};
+
+function normalizeStateForDropdown(rawState: string): string {
+  const canonical = (s: string) =>
+    s
+      .toLowerCase()
+      .replace(/&/g, " and ")
+      .replace(/[^\w\s]/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+
+  const key = canonical(rawState);
+  if (!key) return "";
+  if (key === "nct of delhi" || key === "new delhi" || key === "delhi") {
+    return "Delhi";
+  }
+
+  const matched = INDIAN_STATES_AND_UTS.find((opt) => canonical(opt) === key);
+  return matched ?? "";
+}
+
 export function CitizenPortal({
   onComplaintSubmitted,
   onViewInCommandCenter,
 }: CitizenPortalProps) {
   const [citizenName, setCitizenName] = useState("");
   const [stateName, setStateName] = useState("");
-  const [cityOrPin, setCityOrPin] = useState("");
+  const [pincode, setPincode] = useState("");
+  const [city, setCity] = useState("");
   const [landmark, setLandmark] = useState("");
   const [text, setText] = useState("");
   const [chips, setChips] = useState<DemoChip[]>([]);
@@ -108,6 +129,20 @@ export function CitizenPortal({
   const [trackError, setTrackError] = useState<string | null>(null);
   const [trackedTicket, setTrackedTicket] =
     useState<TicketDetailResponse | null>(null);
+  const [pinStatus, setPinStatus] = useState<
+    "idle" | "invalid" | "loading" | "found" | "not_found" | "error"
+  >("idle");
+  const [pinMessage, setPinMessage] = useState("");
+  const [pinAreas, setPinAreas] = useState<string[]>([]);
+  const [showAllAreas, setShowAllAreas] = useState(false);
+  const [pinRetryNonce, setPinRetryNonce] = useState(0);
+  const [pinError, setPinError] = useState<string | null>(null);
+  const [descriptionError, setDescriptionError] = useState<string | null>(null);
+  const [pinLockOverridden, setPinLockOverridden] = useState(false);
+  const pinInputRef = useRef<HTMLInputElement | null>(null);
+  const descriptionRef = useRef<HTMLTextAreaElement | null>(null);
+  const autoFilledCityRef = useRef<string | null>(null);
+  const autoFilledStateRef = useRef<string | null>(null);
 
   useEffect(() => {
     api
@@ -118,33 +153,96 @@ export function CitizenPortal({
       });
   }, []);
 
-  const citySuggestions = useMemo(() => {
-    if (stateName && STATE_CITIES[stateName]) {
-      return STATE_CITIES[stateName];
+  useEffect(() => {
+    const cleanPin = pincode.trim();
+    if (!cleanPin) {
+      setPinStatus("idle");
+      setPinMessage("");
+      setPinAreas([]);
+      setShowAllAreas(false);
+      return;
     }
-    return [
-      "Kolkata",
-      "Howrah",
-      "Patna",
-      "Mumbai",
-      "Pune",
-      "Bengaluru",
-      "Chennai",
-      "Hyderabad",
-      "New Delhi",
-      "Jaipur",
-      "Lucknow",
-      "Ahmedabad",
-      "Kochi",
-      "Guwahati",
-      "Bhopal",
-      "Bhubaneswar",
-    ];
-  }, [stateName]);
+
+    if (!/^[1-9][0-9]{5}$/.test(cleanPin)) {
+      setPinStatus("invalid");
+      setPinMessage("Enter a 6-digit Indian PIN code");
+      setPinAreas([]);
+      setShowAllAreas(false);
+      return;
+    }
+
+    const controller = new AbortController();
+    setPinStatus("loading");
+    setPinMessage("Looking up PIN...");
+
+    const timer = window.setTimeout(async () => {
+      try {
+        const res = await api.lookupPincode(cleanPin, controller.signal);
+        if (controller.signal.aborted) return;
+
+        if (res.found) {
+          setPinStatus("found");
+          const label = [res.district, res.state].filter(Boolean).join(", ");
+          setPinMessage(`Found: ${label}`);
+          setPinAreas(res.areas ?? []);
+          setShowAllAreas(false);
+
+          const nextCity = res.district.trim();
+          const nextState = normalizeStateForDropdown(res.state);
+
+          setCity((prev) => {
+            if (!prev.trim() || prev === autoFilledCityRef.current) {
+              autoFilledCityRef.current = nextCity;
+              return nextCity;
+            }
+            return prev;
+          });
+
+          if (nextState) {
+            setStateName((prev) => {
+              if (!prev.trim() || prev === autoFilledStateRef.current) {
+                autoFilledStateRef.current = nextState;
+                return nextState;
+              }
+              return prev;
+            });
+          }
+        } else {
+          setPinStatus("not_found");
+          setPinMessage(
+            "PIN not found in offline directory — enter city and state manually."
+          );
+          setPinAreas([]);
+          setShowAllAreas(false);
+        }
+      } catch (err) {
+        if (err instanceof DOMException && err.name === "AbortError") {
+          return;
+        }
+        setPinStatus("error");
+        setPinMessage("Could not verify PIN right now.");
+        setPinAreas([]);
+        setShowAllAreas(false);
+      }
+    }, 250);
+
+    return () => {
+      window.clearTimeout(timer);
+      controller.abort();
+    };
+  }, [pincode, pinRetryNonce]);
+
+  const handlePincodeChange = (rawValue: string) => {
+    const digitsOnly = rawValue.replace(/\D/g, "").slice(0, 6);
+    setPincode(digitsOnly);
+    setPinError(null);
+    setPinLockOverridden(false);
+    setError(null);
+  };
 
   const locationMismatch = useMemo(
-    () => detectLocationMismatch(stateName, cityOrPin),
-    [stateName, cityOrPin]
+    () => detectLocationMismatch(stateName, city || pincode),
+    [stateName, city, pincode]
   );
 
   const runAnalysis = async (
@@ -153,16 +251,35 @@ export function CitizenPortal({
     overrideWard?: string
   ) => {
     const queryText = (overrideText ?? text).trim();
-    if (!isValidGrievanceText(queryText)) {
+    const hasValidPin = /^[1-9][0-9]{5}$/.test(pincode.trim());
+
+    if (shouldSubmit && !hasValidPin) {
+      setPinError(
+        "Enter a 6-digit PIN code to auto-detect your district and state."
+      );
+      if (!queryText) {
+        setDescriptionError("Please describe the issue before continuing.");
+      }
+      pinInputRef.current?.focus();
+      return;
+    }
+
+    if (!queryText) {
+      setDescriptionError("Please describe the issue before continuing.");
+      descriptionRef.current?.focus();
+      return;
+    }
+
+    if (shouldSubmit && (!city.trim() || !stateName.trim())) {
       setError(
-        "Please enter a meaningful grievance description (at least 10 characters) before checking."
+        "Please ensure City / District and State / UT are filled before submitting."
       );
       return;
     }
 
     if (locationMismatch.mismatch && locationMismatch.detectedState) {
       setError(
-        `${locationMismatch.matchedLabel ?? cityOrPin} belongs to ${locationMismatch.detectedState}. Switch the State / UT or update the City / PIN before continuing.`
+        `${locationMismatch.matchedLabel ?? (city || pincode)} belongs to ${locationMismatch.detectedState}. Switch the State / UT or update the City / PIN before continuing.`
       );
       return;
     }
@@ -178,7 +295,8 @@ export function CitizenPortal({
       const response = await api.analyze({
         citizen_name: citizenName.trim() || "Anonymous",
         state: stateName.trim(),
-        city_or_pin: cityOrPin.trim(),
+        city_or_pin: city.trim() || pincode.trim(),
+        pincode: pincode.trim(),
         landmark: landmark.trim(),
         ward: overrideWard ?? "",
         text: queryText,
@@ -207,13 +325,23 @@ export function CitizenPortal({
 
   const handleChipClick = (chip: DemoChip) => {
     const chipWard = detectWardFromText(chip.query_text);
+    const chipPin = chip.pincode || DEMO_CHIP_PINS[chip.id] || "";
     setActiveChipId(chip.id);
     setText(chip.query_text);
+    setError(null);
+    setPinError(null);
+    setDescriptionError(null);
+    setPinLockOverridden(false);
     setStateName("");
-    setCityOrPin("");
-    if (chipWard) {
-      setLandmark(chipWard);
-    }
+    setCity("");
+    setLandmark(chipWard || "");
+    setPinStatus("idle");
+    setPinMessage("");
+    setPinAreas([]);
+    setShowAllAreas(false);
+    autoFilledCityRef.current = null;
+    autoFilledStateRef.current = null;
+    setPincode(chipPin);
     void runAnalysis(false, chip.query_text, chipWard);
   };
 
@@ -266,10 +394,15 @@ export function CitizenPortal({
   };
 
   const priorityMeta = result ? getPriorityStyle(result.priority) : null;
+  const isLocationLocked = pinStatus === "found" && !pinLockOverridden;
   const displayLocation =
-    [cityOrPin.trim(), stateName.trim()].filter(Boolean).join(", ") ||
-    landmark.trim() ||
-    "your area";
+    [
+      landmark.trim(),
+      [city.trim(), stateName.trim()].filter(Boolean).join(", "),
+      /^[1-9][0-9]{5}$/.test(pincode.trim()) ? `PIN ${pincode.trim()}` : "",
+    ]
+      .filter(Boolean)
+      .join(" · ") || "your area";
 
   const inputClass =
     "w-full rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 transition-colors focus:border-[#163C7A] focus:bg-white focus:outline-none dark:border-[#1E293B] dark:bg-[#0B1120] dark:text-[#F8FAFC] dark:placeholder:text-slate-500 dark:focus:border-[#3B82F6] dark:focus:bg-[#0B1120]";
@@ -324,21 +457,42 @@ export function CitizenPortal({
             </div>
 
             <div>
-              <label
-                htmlFor="state-select"
-                className="mb-1.5 block text-xs font-semibold text-slate-700 dark:text-slate-300"
-              >
-                State / UT{" "}
-                <span className="font-normal text-slate-400">(optional)</span>
-              </label>
+              <div className="mb-1.5 flex items-center justify-between gap-2">
+                <label
+                  htmlFor="state-select"
+                  className="block text-xs font-semibold text-slate-700 dark:text-slate-300"
+                >
+                  State / UT
+                </label>
+                {isLocationLocked && (
+                  <span className="flex items-center gap-1.5 text-[11px]">
+                    <span className="font-medium text-emerald-700 dark:text-emerald-400">
+                      Verified
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setPinLockOverridden(true)}
+                      className="font-semibold text-[#163C7A] hover:underline dark:text-[#60A5FA]"
+                    >
+                      Edit
+                    </button>
+                  </span>
+                )}
+              </div>
               <select
                 id="state-select"
                 value={stateName}
+                disabled={isLocationLocked}
                 onChange={(e) => {
+                  autoFilledStateRef.current = null;
                   setStateName(e.target.value);
                   setError(null);
                 }}
-                className={inputClass}
+                className={`${inputClass} ${
+                  isLocationLocked
+                    ? "cursor-not-allowed opacity-75"
+                    : ""
+                }`}
               >
                 <option value="">All India / Select State</option>
                 {INDIAN_STATES_AND_UTS.map((state) => (
@@ -353,59 +507,182 @@ export function CitizenPortal({
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div>
               <label
-                htmlFor="city-pin-input"
+                htmlFor="pincode-input"
                 className="mb-1.5 block text-xs font-semibold text-slate-700 dark:text-slate-300"
               >
-                City / District / PIN Code
+                PIN Code <span className="text-[#DC2626]">*</span>
               </label>
               <input
-                id="city-pin-input"
+                ref={pinInputRef}
+                id="pincode-input"
                 type="text"
-                list="state-city-suggestions"
-                value={cityOrPin}
-                onChange={(e) => {
-                  setCityOrPin(e.target.value);
-                  setError(null);
-                }}
-                placeholder="Patna, Howrah, or 700001"
-                className={inputClass}
+                inputMode="numeric"
+                maxLength={6}
+                required
+                aria-required="true"
+                value={pincode}
+                onChange={(e) => handlePincodeChange(e.target.value)}
+                placeholder="e.g., 711401"
+                className={`${inputClass} ${
+                  pinError
+                    ? "border-red-400 ring-2 ring-red-500/15 dark:border-red-700"
+                    : ""
+                }`}
               />
-              <datalist id="state-city-suggestions">
-                {citySuggestions.map((city) => (
-                  <option key={city} value={city} />
-                ))}
-              </datalist>
+              <div aria-live="polite" className="mt-1 min-h-[16px]">
+                {pinError ? (
+                  <p className="text-[11px] font-medium text-[#DC2626] dark:text-red-400">
+                    {pinError}
+                  </p>
+                ) : (
+                  <>
+                    {pinStatus === "loading" && (
+                      <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                        {pinMessage}
+                      </p>
+                    )}
+                    {pinStatus === "found" && (
+                      <p className="text-[11px] font-medium text-emerald-700 dark:text-emerald-400">
+                        {pinMessage}
+                      </p>
+                    )}
+                    {pinStatus === "not_found" && (
+                      <p className="text-[11px] font-medium text-amber-700 dark:text-amber-400">
+                        {pinMessage}
+                      </p>
+                    )}
+                    {pinStatus === "invalid" && (
+                      <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                        {pinMessage}
+                      </p>
+                    )}
+                    {pinStatus === "error" && (
+                      <p className="flex items-center gap-2 text-[11px] text-red-600 dark:text-red-400">
+                        <span>{pinMessage}</span>
+                        <button
+                          type="button"
+                          onClick={() => setPinRetryNonce((n) => n + 1)}
+                          className="font-semibold underline underline-offset-2 hover:text-red-700 dark:hover:text-red-300"
+                        >
+                          Retry
+                        </button>
+                      </p>
+                    )}
+                  </>
+                )}
+              </div>
             </div>
 
             <div>
-              <label
-                htmlFor="landmark-input"
-                className="mb-1.5 block text-xs font-semibold text-slate-700 dark:text-slate-300"
-              >
-                Locality / Landmark
-              </label>
-              <div className="relative">
-                <MapPin
-                  strokeWidth={1.75}
-                  className="pointer-events-none absolute top-2.5 left-3 h-4 w-4 text-slate-400"
-                />
-                <input
-                  id="landmark-input"
-                  type="text"
-                  value={landmark}
-                  onChange={(e) => setLandmark(e.target.value)}
-                  placeholder="Near Main Market"
-                  className={`${inputClass} pl-9`}
-                />
+              <div className="mb-1.5 flex items-center justify-between gap-2">
+                <label
+                  htmlFor="city-input"
+                  className="block text-xs font-semibold text-slate-700 dark:text-slate-300"
+                >
+                  City / District
+                </label>
+                {isLocationLocked && (
+                  <span className="flex items-center gap-1.5 text-[11px]">
+                    <span className="font-medium text-emerald-700 dark:text-emerald-400">
+                      Verified
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setPinLockOverridden(true)}
+                      className="font-semibold text-[#163C7A] hover:underline dark:text-[#60A5FA]"
+                    >
+                      Edit
+                    </button>
+                  </span>
+                )}
               </div>
+              <input
+                id="city-input"
+                type="text"
+                readOnly={isLocationLocked}
+                value={city}
+                onChange={(e) => {
+                  autoFilledCityRef.current = null;
+                  setCity(e.target.value);
+                  setError(null);
+                }}
+                placeholder="e.g., Howrah, Patna"
+                className={`${inputClass} ${
+                  isLocationLocked
+                    ? "cursor-not-allowed opacity-75"
+                    : pinStatus === "not_found" && !city.trim()
+                      ? "border-[#163C7A] ring-2 ring-[#163C7A]/15 dark:border-[#3B82F6] dark:ring-[#3B82F6]/20"
+                      : ""
+                }`}
+              />
             </div>
+          </div>
+
+          <div>
+            <label
+              htmlFor="landmark-input"
+              className="mb-1.5 block text-xs font-semibold text-slate-700 dark:text-slate-300"
+            >
+              Locality / Landmark
+            </label>
+            <div className="relative">
+              <MapPin
+                strokeWidth={1.75}
+                className="pointer-events-none absolute top-2.5 left-3 h-4 w-4 text-slate-400"
+              />
+              <input
+                id="landmark-input"
+                type="text"
+                value={landmark}
+                onChange={(e) => setLandmark(e.target.value)}
+                placeholder="Near Main Market"
+                className={`${inputClass} pl-9`}
+              />
+            </div>
+            {pinAreas.length > 0 && (
+              <div className="mt-2 flex flex-wrap items-center gap-1.5">
+                <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
+                  Select area:
+                </span>
+                {(showAllAreas ? pinAreas : pinAreas.slice(0, 6)).map(
+                  (area) => {
+                    const isSelected = landmark.trim() === area;
+                    return (
+                      <button
+                        key={area}
+                        type="button"
+                        onClick={() => setLandmark(area)}
+                        className={`rounded-md px-2 py-0.5 text-[11px] font-medium transition ${
+                          isSelected
+                            ? "bg-[#163C7A] text-white dark:bg-[#2563EB]"
+                            : "bg-slate-100 text-slate-600 hover:bg-slate-200 hover:text-slate-900 dark:bg-[#0B1120] dark:text-slate-300 dark:hover:bg-[#1E293B]"
+                        }`}
+                      >
+                        {area}
+                      </button>
+                    );
+                  }
+                )}
+                {pinAreas.length > 6 && (
+                  <button
+                    type="button"
+                    onClick={() => setShowAllAreas((prev) => !prev)}
+                    className="text-[11px] font-semibold text-[#163C7A] hover:underline dark:text-[#60A5FA]"
+                  >
+                    {showAllAreas
+                      ? "Show less"
+                      : `+${pinAreas.length - 6} more`}
+                  </button>
+                )}
+              </div>
+            )}
           </div>
 
           {/* Smart Location Mismatch Banner */}
           {locationMismatch.mismatch && locationMismatch.detectedState && (
             <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-amber-300 bg-amber-50/70 px-3 py-2 text-xs dark:border-amber-800/70 dark:bg-amber-950/40">
               <span className="font-medium text-amber-800 dark:text-amber-300">
-                {locationMismatch.matchedLabel ?? cityOrPin} belongs to{" "}
+                {locationMismatch.matchedLabel ?? (city || pincode)} belongs to{" "}
                 <strong className="font-semibold">
                   {locationMismatch.detectedState}
                 </strong>
@@ -430,20 +707,34 @@ export function CitizenPortal({
               htmlFor="complaint-text"
               className="mb-1.5 block text-xs font-semibold text-slate-700 dark:text-slate-300"
             >
-              Grievance Description
+              Grievance Description <span className="text-[#DC2626]">*</span>
             </label>
             <textarea
+              ref={descriptionRef}
               id="complaint-text"
               rows={4}
+              required
+              aria-required="true"
+              aria-invalid={Boolean(descriptionError)}
               value={text}
               onChange={(e) => {
                 setText(e.target.value);
                 setActiveChipId(null);
+                if (e.target.value.trim()) setDescriptionError(null);
                 if (error) setError(null);
               }}
               placeholder="Write in Hindi, Bengali, Tamil, Marathi, English, Hinglish, or any of India's 22 languages..."
-              className={`${inputClass} resize-y p-3 leading-relaxed`}
+              className={`${inputClass} resize-y p-3 leading-relaxed ${
+                descriptionError
+                  ? "border-red-400 ring-2 ring-red-500/15 dark:border-red-700"
+                  : ""
+              }`}
             />
+            {descriptionError && (
+              <p className="mt-1 text-[11px] font-medium text-[#DC2626] dark:text-red-400">
+                {descriptionError}
+              </p>
+            )}
           </div>
 
           {/* Quick-fill sample queries */}
@@ -579,7 +870,12 @@ export function CitizenPortal({
                 </span>
               </div>
               <div className="mt-1.5 flex flex-wrap items-center gap-2 text-[11px] text-slate-500 dark:text-slate-400">
-                <span>{trackedTicket.location}</span>
+                <span>
+                  {trackedTicket.location}
+                  {trackedTicket.pincode
+                    ? ` · PIN ${trackedTicket.pincode}`
+                    : ""}
+                </span>
                 {trackedTicket.created_at && (
                   <span>· Submitted · {formatIST(trackedTicket.created_at)}</span>
                 )}

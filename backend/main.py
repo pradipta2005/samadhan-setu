@@ -37,6 +37,31 @@ PROJECT_ROOT = BACKEND_DIR.parent
 STORE_DIR = BACKEND_DIR / "store"
 LIVE_STATE_PATH = STORE_DIR / "live_state.json"
 SEED_LIVE_PATH = STORE_DIR / "seed_live_complaints.json"
+PINCODE_STORE_PATH = STORE_DIR / "pincodes.json"
+PINCODE_LOOKUP_RE = re.compile(r"^[1-9][0-9]{5}$")
+
+
+def _load_pincode_store() -> dict[str, Any]:
+    if not PINCODE_STORE_PATH.exists():
+        print(f"Warning: offline pincode store not found at {PINCODE_STORE_PATH}")
+        return {"meta": {}, "states": [], "districts": [], "pins": {}}
+    try:
+        with open(PINCODE_STORE_PATH, "r", encoding="utf-8") as f:
+            data = json.load(f)
+        pins = data.get("pins", {})
+        print(f"Loaded offline India Post directory: {len(pins)} PIN codes")
+        return {
+            "meta": data.get("meta", {}),
+            "states": data.get("states", []),
+            "districts": data.get("districts", []),
+            "pins": pins,
+        }
+    except Exception as exc:  # pragma: no cover - defensive startup guard
+        print(f"Warning: failed to load pincode store ({exc})")
+        return {"meta": {}, "states": [], "districts": [], "pins": {}}
+
+
+PINCODE_STORE: dict[str, Any] = _load_pincode_store()
 
 PARAM_API_URL = "https://api-3cf4b59f.bharatgen.com/v1/embeddings"
 PARAM_MODEL = "param2-embedding"
@@ -118,6 +143,7 @@ class AnalyzeRequest(BaseModel):
     state: str = ""
     city_or_pin: str = ""
     landmark: str = ""
+    pincode: str = ""
     ward: str = ""
     text: str = Field(..., min_length=1)
     threshold: float = Field(0.78, ge=0.50, le=0.99)
@@ -200,11 +226,11 @@ class ConfirmIssueResponse(BaseModel):
 
 class UpdateStatusRequest(BaseModel):
     complaint_ids: list[str] = Field(..., min_length=1)
-    status: Literal["Pending", "Action Taken", "Resolved"]
+    status: Literal["Open", "In Progress", "Pending", "Action Taken", "Resolved"]
 
 
 class UpdateStatusResponse(BaseModel):
-    status: Literal["Pending", "Action Taken", "Resolved"]
+    status: str
     updated_count: int
     updated_ids: list[str]
     not_found_ids: list[str]
@@ -212,7 +238,7 @@ class UpdateStatusResponse(BaseModel):
 
 class TicketStatusPatchRequest(BaseModel):
     ticket_ids: list[str] = Field(..., min_length=1)
-    status: Literal["Open", "In Progress", "Resolved"]
+    status: str
     resolution_note: str = ""
 
 
@@ -220,6 +246,9 @@ class TicketStatusPatchResponse(BaseModel):
     updated_count: int
     status: Literal["Open", "In Progress", "Resolved"]
     ticket_ids: list[str]
+    missing_ids: list[str] = []
+    kpis: dict[str, Any] = {}
+    updated_tickets: list[dict[str, Any]] = []
 
 
 class TicketDetailResponse(BaseModel):
@@ -228,6 +257,7 @@ class TicketDetailResponse(BaseModel):
     department: str
     severity: str
     location: str
+    pincode: str | None = None
     created_at: str
     resolution_note: str = ""
     cluster_size: int = 1
@@ -244,9 +274,11 @@ class ClusterSummary(BaseModel):
     cluster_id: str
     medoid_text: str
     department: str
+    sub_issue: str | None = None
     top_ward: str
     location_label: str
     locations: list[str]
+    pincode: str | None = None
     count: int
     languages: dict[str, int]
     status: str
@@ -266,6 +298,7 @@ class SubIssueCitizenTicket(BaseModel):
     complaint_text: str
     language: str
     location_label: str
+    pincode: str | None = None
     priority: Literal["CRITICAL", "HIGH", "ROUTINE"]
     status: str
     created_at: str = ""
@@ -317,6 +350,7 @@ class UrgentTicket(BaseModel):
     state: str
     city_or_pin: str
     landmark: str
+    pincode: str | None = None
     location_label: str
     status: str
     date: str
@@ -330,6 +364,46 @@ class UrgentTicket(BaseModel):
 # Helpers
 # ---------------------------------------------------------------------------
 IST = timezone(timedelta(hours=5, minutes=30))
+
+STATUS_ALIASES: dict[str, Literal["Open", "In Progress", "Resolved"]] = {
+    "open": "Open",
+    "pending": "Open",
+    "in progress": "In Progress",
+    "in_progress": "In Progress",
+    "action taken": "In Progress",
+    "action_taken": "In Progress",
+    "resolved": "Resolved",
+    "closed": "Resolved",
+}
+
+
+def normalize_status(value: str) -> Literal["Open", "In Progress", "Resolved"]:
+    key = re.sub(r"\s+", " ", str(value or "").strip().lower())
+    mapped = STATUS_ALIASES.get(key)
+    if mapped is None:
+        raise HTTPException(
+            status_code=400,
+            detail=f"Invalid status '{value}'. Allowed values: Open, In Progress, Resolved.",
+        )
+    return mapped
+
+
+def safe_normalize_status(value: str) -> Literal["Open", "In Progress", "Resolved"]:
+    key = re.sub(r"\s+", " ", str(value or "").strip().lower())
+    return STATUS_ALIASES.get(key, "Open")
+
+
+def derive_group_status(
+    statuses: list[str],
+) -> Literal["Open", "In Progress", "Resolved"]:
+    if not statuses:
+        return "Open"
+    normed = [safe_normalize_status(s) for s in statuses]
+    if all(s == "Resolved" for s in normed):
+        return "Resolved"
+    if all(s == "Open" for s in normed):
+        return "Open"
+    return "In Progress"
 
 
 def _parse_ts_epoch(ts: str) -> float:
@@ -358,6 +432,33 @@ def normalize_ward(ward: str) -> str:
     if match:
         return re.sub(r"\s+", " ", match.group(1))
     return re.sub(r"\s+", " ", text)
+
+
+PINCODE_RE = re.compile(r"\b[1-9][0-9]{5}\b")
+
+
+def extract_pincode(*texts: str) -> str | None:
+    """Extract the first valid 6-digit Indian PIN code from location/text fields."""
+    for text in texts:
+        if not text:
+            continue
+        match = PINCODE_RE.search(str(text))
+        if match:
+            return match.group(0)
+    return None
+
+
+def get_record_pincode(rec: dict[str, Any]) -> str | None:
+    """Return stored pincode or safely derive it from location fields."""
+    raw = str(rec.get("pincode") or "").strip()
+    if raw and PINCODE_RE.fullmatch(raw):
+        return raw
+    return extract_pincode(
+        str(rec.get("city_or_pin") or ""),
+        str(rec.get("location_label") or ""),
+        str(rec.get("ward") or ""),
+        str(rec.get("landmark") or ""),
+    )
 
 
 def format_location_label(
@@ -591,6 +692,7 @@ class RadarStore:
                     "state": "",
                     "city_or_pin": ward_str,
                     "landmark": "",
+                    "pincode": extract_pincode(ward_str),
                     "location_label": ward_str,
                     "lat": lat,
                     "lng": lng,
@@ -682,12 +784,16 @@ class RadarStore:
                     "state": st,
                     "city_or_pin": city,
                     "landmark": landmark,
+                    "pincode": str(item.get("pincode") or "").strip()
+                    or extract_pincode(city, ward, landmark, loc_label),
                     "location_label": loc_label,
                     "lat": float(lat),
                     "lng": float(lng),
                     "date": str(item["date"]),
                     "created_at": created_at,
-                    "status": str(item.get("status", "Pending")),
+                    "status": safe_normalize_status(str(item.get("status", "Open"))),
+                    "resolution_note": str(item.get("resolution_note", "")),
+                    "resolved_at": str(item.get("resolved_at", "")),
                     "umap_x": float(item.get("umap_x", 0.0)),
                     "umap_y": float(item.get("umap_y", 0.0)),
                     "upvotes": int(item.get("upvotes", 0)),
@@ -704,7 +810,7 @@ class RadarStore:
         for cid, status in self.live_state["status_overrides"].items():
             idx = self.id_to_index.get(cid)
             if idx is not None:
-                self.records[idx]["status"] = str(status)
+                self.records[idx]["status"] = safe_normalize_status(str(status))
 
         for cid, note in self.live_state.get("resolution_notes", {}).items():
             idx = self.id_to_index.get(cid)
@@ -755,6 +861,14 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+
+@app.middleware("http")
+async def add_no_store_headers(request: Any, call_next: Any) -> Any:
+    response = await call_next(request)
+    if request.url.path.startswith("/api/"):
+        response.headers["Cache-Control"] = "no-store"
+    return response
 
 
 # ---------------------------------------------------------------------------
@@ -877,7 +991,8 @@ def _cluster_group(
 def compute_surge_clusters(
     threshold: float,
     scope: Literal["live", "all"] = "live",
-    geo_scope: Literal["pan_india", "local"] = "pan_india",
+    geo_scope: Literal["pan_india", "local", "same_city", "same_pin"] = "pan_india",
+    same_sub_issue: bool = False,
 ) -> list[ClusterSummary]:
     with store.lock:
         indices = store.get_scope_indices(scope)
@@ -887,8 +1002,35 @@ def compute_surge_clusters(
         scoped_records = [store.records[i] for i in indices]
         hazard_vecs = store.hazard_vecs
 
+    def _sub_issue_key(rec: dict[str, Any]) -> tuple[str, str]:
+        return (
+            str(rec.get("department", "")),
+            str(rec.get("sub_issue_id") or rec.get("sub_issue_title") or ""),
+        )
+
+    def _cluster_bucket(bucket_indices: list[int]) -> list[list[int]]:
+        if len(bucket_indices) < 2:
+            return []
+        if same_sub_issue:
+            sub_buckets: dict[tuple[str, str], list[int]] = {}
+            for idx in bucket_indices:
+                sub_buckets.setdefault(_sub_issue_key(scoped_records[idx]), []).append(
+                    idx
+                )
+            grouped: list[list[int]] = []
+            for sb in sub_buckets.values():
+                if len(sb) < 2:
+                    continue
+                for grp in _cluster_group(scoped_embeddings[sb], threshold):
+                    grouped.append([sb[g] for g in grp])
+            return grouped
+        return [
+            [bucket_indices[g] for g in grp]
+            for grp in _cluster_group(scoped_embeddings[bucket_indices], threshold)
+        ]
+
     multi_groups: list[list[int]] = []
-    if geo_scope == "local":
+    if geo_scope in ("local", "same_city"):
         buckets: dict[str, list[int]] = {}
         for local_i, rec in enumerate(scoped_records):
             key = (
@@ -898,13 +1040,18 @@ def compute_surge_clusters(
             )
             buckets.setdefault(key, []).append(local_i)
         for bucket_indices in buckets.values():
-            if len(bucket_indices) < 2:
+            multi_groups.extend(_cluster_bucket(bucket_indices))
+    elif geo_scope == "same_pin":
+        pin_buckets: dict[str, list[int]] = {}
+        for local_i, rec in enumerate(scoped_records):
+            pin = get_record_pincode(rec)
+            if not pin:
                 continue
-            sub_groups = _cluster_group(scoped_embeddings[bucket_indices], threshold)
-            for grp in sub_groups:
-                multi_groups.append([bucket_indices[g] for g in grp])
+            pin_buckets.setdefault(pin, []).append(local_i)
+        for bucket_indices in pin_buckets.values():
+            multi_groups.extend(_cluster_bucket(bucket_indices))
     else:
-        multi_groups = _cluster_group(scoped_embeddings, threshold)
+        multi_groups = _cluster_bucket(list(range(len(scoped_records))))
 
     multi_groups.sort(key=len, reverse=True)
 
@@ -917,9 +1064,20 @@ def compute_surge_clusters(
         medoid_vec = scoped_embeddings[medoid_idx]
 
         dept_counts = Counter(scoped_records[i]["department"] for i in grp)
+        sub_issue_counts = Counter(
+            scoped_records[i].get("sub_issue_title", "")
+            for i in grp
+            if scoped_records[i].get("sub_issue_title")
+        )
         loc_counts = Counter(scoped_records[i]["location_label"] for i in grp)
         lang_counts = Counter(scoped_records[i]["language"] for i in grp)
-        status_counts = Counter(scoped_records[i]["status"] for i in grp)
+        grp_statuses = [scoped_records[i]["status"] for i in grp]
+        pin_set = {
+            p
+            for p in (get_record_pincode(scoped_records[i]) for i in grp)
+            if p is not None
+        }
+        cluster_pincode = next(iter(pin_set)) if len(pin_set) == 1 else None
 
         locations = [loc for loc, _ in loc_counts.most_common()]
         if len(locations) > 1:
@@ -950,12 +1108,18 @@ def compute_surge_clusters(
                 cluster_id=f"CLU-{cluster_rank:02d}",
                 medoid_text=scoped_records[medoid_idx]["complaint_text"],
                 department=dept_counts.most_common(1)[0][0],
+                sub_issue=(
+                    sub_issue_counts.most_common(1)[0][0]
+                    if sub_issue_counts
+                    else None
+                ),
                 top_ward=location_label,
                 location_label=location_label,
                 locations=locations,
+                pincode=cluster_pincode,
                 count=len(grp),
                 languages=dict(lang_counts.most_common()),
-                status=status_counts.most_common(1)[0][0],
+                status=derive_group_status(grp_statuses),
                 complaint_ids=[scoped_records[i]["complaint_id"] for i in grp],
                 members=members,
                 is_emergency=is_emergency,
@@ -981,8 +1145,71 @@ def get_demo_chips() -> list[dict[str, Any]]:
     return store.demo_cache_meta
 
 
+@app.get("/api/pincode/{pin}")
+def lookup_pincode(pin: str) -> dict[str, Any]:
+    clean_pin = pin.strip()
+    if not PINCODE_LOOKUP_RE.match(clean_pin):
+        raise HTTPException(
+            status_code=400,
+            detail="Invalid Indian PIN code. Must be 6 digits starting with 1-9.",
+        )
+
+    pins = PINCODE_STORE.get("pins", {})
+    if not pins:
+        raise HTTPException(
+            status_code=503,
+            detail="Offline India Post pincode directory is not loaded.",
+        )
+
+    entry = pins.get(clean_pin)
+    if entry is None:
+        raise HTTPException(
+            status_code=404,
+            detail=f"PIN code {clean_pin} not found in directory.",
+        )
+
+    dist_idx, state_idx, areas = entry
+    districts = PINCODE_STORE.get("districts", [])
+    states = PINCODE_STORE.get("states", [])
+    district = (
+        districts[dist_idx]
+        if isinstance(dist_idx, int) and 0 <= dist_idx < len(districts)
+        else ""
+    )
+    state = (
+        states[state_idx]
+        if isinstance(state_idx, int) and 0 <= state_idx < len(states)
+        else ""
+    )
+    return {
+        "found": True,
+        "pincode": clean_pin,
+        "district": district,
+        "state": state,
+        "areas": list(areas or []),
+        "source": PINCODE_STORE.get("meta", {}).get(
+            "source", "India Post All-India Pincode Directory"
+        ),
+    }
+
+
 @app.post("/api/analyze", response_model=AnalyzeResponse)
 async def analyze_complaint(req: AnalyzeRequest) -> AnalyzeResponse:
+    if not req.text.strip():
+        raise HTTPException(
+            status_code=400,
+            detail="Please describe the grievance before continuing.",
+        )
+
+    submitted_pin = extract_pincode(
+        req.pincode, req.city_or_pin, req.landmark, req.ward, req.text
+    )
+    if req.submit and not submitted_pin:
+        raise HTTPException(
+            status_code=400,
+            detail="A valid 6-digit Indian PIN code is required to submit a grievance.",
+        )
+
     q_vec, used_demo_cache = await get_query_embedding(req.text)
 
     dept_scores = store.dept_centroids @ q_vec
@@ -1157,12 +1384,14 @@ async def analyze_complaint(req: AnalyzeRequest) -> AnalyzeResponse:
                 "state": req.state.strip(),
                 "city_or_pin": req.city_or_pin.strip(),
                 "landmark": req.landmark.strip(),
+                "pincode": submitted_pin,
                 "location_label": location_label,
                 "lat": lat,
                 "lng": lng,
                 "date": today_str,
                 "created_at": created_at,
-                "status": "Pending",
+                "status": "Open",
+                "resolution_note": "",
                 "umap_x": umap_x,
                 "umap_y": umap_y,
                 "upvotes": 0,
@@ -1263,9 +1492,17 @@ def confirm_issue(req: ConfirmIssueRequest) -> ConfirmIssueResponse:
 def get_clusters(
     threshold: float = Query(0.80, ge=0.70, le=0.95),
     scope: Literal["live", "all"] = Query("live"),
-    geo_scope: Literal["pan_india", "local"] = Query("pan_india"),
+    geo_scope: Literal["pan_india", "local", "same_city", "same_pin"] = Query(
+        "pan_india"
+    ),
+    same_sub_issue: bool = Query(False),
 ) -> list[ClusterSummary]:
-    return compute_surge_clusters(threshold, scope=scope, geo_scope=geo_scope)
+    return compute_surge_clusters(
+        threshold,
+        scope=scope,
+        geo_scope=geo_scope,
+        same_sub_issue=same_sub_issue,
+    )
 
 
 @app.get("/api/urgent", response_model=list[UrgentTicket])
@@ -1273,8 +1510,16 @@ def get_urgent_queue(
     scope: Literal["live", "all"] = Query("live"),
     department: str = Query("All"),
     sort: Literal["urgency", "newest"] = Query("urgency"),
+    pincode: str = Query(""),
 ) -> list[UrgentTicket]:
     dept_filter = department.strip()
+    clean_pin = pincode.strip()
+    if clean_pin and not PINCODE_LOOKUP_RE.match(clean_pin):
+        raise HTTPException(
+            status_code=400,
+            detail="Invalid Indian PIN code filter. Must be 6 digits starting with 1-9.",
+        )
+
     with store.lock:
         indices = store.get_scope_indices(scope)
         items = [store.records[i] for i in indices]
@@ -1284,6 +1529,13 @@ def get_urgent_queue(
             rec
             for rec in items
             if rec["department"].lower() == dept_filter.lower()
+        ]
+
+    if clean_pin:
+        items = [
+            rec
+            for rec in items
+            if get_record_pincode(rec) == clean_pin
         ]
 
     indexed = list(enumerate(items))
@@ -1320,6 +1572,7 @@ def get_urgent_queue(
             state=rec.get("state", ""),
             city_or_pin=rec.get("city_or_pin", ""),
             landmark=rec.get("landmark", ""),
+            pincode=get_record_pincode(rec),
             location_label=rec.get("location_label", rec["ward"]),
             status=rec["status"],
             date=rec["date"],
@@ -1429,6 +1682,7 @@ def get_department_detail(
                 complaint_text=rec["complaint_text"],
                 language=rec["language"],
                 location_label=rec["location_label"],
+                pincode=get_record_pincode(rec),
                 priority=rec.get("priority", "ROUTINE"),
                 status=rec["status"],
                 created_at=str(rec.get("created_at", "")),
@@ -1487,25 +1741,38 @@ def get_department_detail(
 
 @app.post("/api/update-status", response_model=UpdateStatusResponse)
 def update_status(req: UpdateStatusRequest) -> UpdateStatusResponse:
+    canonical_status = normalize_status(req.status)
     updated_ids: list[str] = []
     not_found_ids: list[str] = []
 
     with store.lock:
-        for raw_id in req.complaint_ids:
-            cid = raw_id.strip()
-            idx = store.id_to_index.get(cid)
+        for raw_id in dict.fromkeys(r.strip() for r in req.complaint_ids if r.strip()):
+            idx = store.id_to_index.get(raw_id)
             if idx is None:
-                not_found_ids.append(cid)
+                not_found_ids.append(raw_id)
                 continue
-            store.records[idx]["status"] = req.status
-            store.live_state["status_overrides"][cid] = req.status
-            updated_ids.append(cid)
+            store.records[idx]["status"] = canonical_status
+            store.live_state["status_overrides"][raw_id] = canonical_status
+            if canonical_status in ("Open", "In Progress"):
+                store.records[idx]["resolution_note"] = ""
+                store.records[idx]["resolved_at"] = ""
+                store.live_state.get("resolution_notes", {}).pop(raw_id, None)
+            else:
+                store.records[idx]["resolved_at"] = datetime.now(IST).isoformat()
+            updated_ids.append(raw_id)
 
         if updated_ids:
             updated_set = set(updated_ids)
             for item in store.live_state["new_complaints"]:
                 if item["complaint_id"] in updated_set:
-                    item["status"] = req.status
+                    item["status"] = canonical_status
+                    if canonical_status in ("Open", "In Progress"):
+                        item["resolution_note"] = ""
+                        item["resolved_at"] = ""
+                    else:
+                        item["resolved_at"] = store.records[
+                            store.id_to_index[item["complaint_id"]]
+                        ].get("resolved_at", "")
             store._save_live_state_locked()
 
     if not updated_ids:
@@ -1515,38 +1782,145 @@ def update_status(req: UpdateStatusRequest) -> UpdateStatusResponse:
         )
 
     return UpdateStatusResponse(
-        status=req.status,
+        status=canonical_status,
         updated_count=len(updated_ids),
         updated_ids=updated_ids,
         not_found_ids=not_found_ids,
     )
 
 
+def compute_live_kpis(scope: Literal["live", "all"] = "live") -> dict[str, Any]:
+    with store.lock:
+        indices = store.get_scope_indices(scope)
+        records = [store.records[i] for i in indices]
+        embeddings = (
+            store.embeddings[indices]
+            if indices
+            else np.empty((0, 0), dtype=np.float32)
+        )
+        hazard_vecs = store.hazard_vecs
+        dept_names = list(store.dept_names)
+
+    total_complaints = len(records)
+    languages_bridged = len({rec["language"] for rec in records})
+    norm_statuses = [safe_normalize_status(str(rec.get("status", "Open"))) for rec in records]
+    open_tickets = sum(1 for s in norm_statuses if s == "Open")
+    in_progress_tickets = sum(1 for s in norm_statuses if s == "In Progress")
+    resolved_tickets = sum(1 for s in norm_statuses if s == "Resolved")
+
+    if total_complaints > 0:
+        hazard_scores = (embeddings @ hazard_vecs.T).max(axis=1)
+        is_crit_flags = [
+            (rec.get("priority") == "CRITICAL")
+            or (float(hazard_scores[i]) >= EMERGENCY_CRITICAL_HAZARD)
+            for i, rec in enumerate(records)
+        ]
+        critical_total = sum(1 for flag in is_crit_flags if flag)
+        critical_active = sum(
+            1
+            for flag, st in zip(is_crit_flags, norm_statuses)
+            if flag and st != "Resolved"
+        )
+    else:
+        critical_total = 0
+        critical_active = 0
+
+    dept_counter = Counter(rec["department"] for rec in records)
+    department_counts = {name: int(dept_counter.get(name, 0)) for name in dept_names}
+
+    active_surges = 0
+    total_clusters = 0
+    if total_complaints >= 2:
+        sims = embeddings @ embeddings.T
+        dist_matrix = np.clip(1.0 - sims, 0.0, 2.0)
+        labels = AgglomerativeClustering(
+            n_clusters=None,
+            distance_threshold=0.20,
+            metric="precomputed",
+            linkage="average",
+        ).fit_predict(dist_matrix)
+        clusters_by_label: dict[int, list[int]] = {}
+        for pos, lbl in enumerate(labels):
+            clusters_by_label.setdefault(int(lbl), []).append(pos)
+        for member_positions in clusters_by_label.values():
+            if len(member_positions) >= 2:
+                total_clusters += 1
+                if any(norm_statuses[p] != "Resolved" for p in member_positions):
+                    active_surges += 1
+
+    return {
+        "scope": scope,
+        "total_complaints": total_complaints,
+        "total_grievances": total_complaints,
+        "open_tickets": open_tickets,
+        "in_progress_tickets": in_progress_tickets,
+        "resolved_tickets": resolved_tickets,
+        "resolved_count": resolved_tickets,
+        "critical_active": critical_active,
+        "critical_total": critical_total,
+        "critical_emergencies": critical_active,
+        "active_surges": active_surges,
+        "total_clusters": total_clusters,
+        "languages_bridged": languages_bridged,
+        "department_counts": department_counts,
+    }
+
+
 @app.patch("/api/tickets/status", response_model=TicketStatusPatchResponse)
 def patch_tickets_status(req: TicketStatusPatchRequest) -> TicketStatusPatchResponse:
-    updated_ids: list[str] = []
+    canonical_status = normalize_status(req.status)
     note = req.resolution_note.strip()
+    deduped_ids = list(dict.fromkeys(r.strip() for r in req.ticket_ids if r.strip()))
+    if not deduped_ids:
+        raise HTTPException(status_code=400, detail="At least one ticket_id is required.")
+
+    updated_ids: list[str] = []
+    missing_ids: list[str] = []
+    updated_tickets: list[dict[str, Any]] = []
+    now_iso = datetime.now(IST).isoformat() if canonical_status == "Resolved" else ""
 
     with store.lock:
-        for raw_id in req.ticket_ids:
-            cid = raw_id.strip()
+        for cid in deduped_ids:
             idx = store.id_to_index.get(cid)
             if idx is None:
+                missing_ids.append(cid)
                 continue
-            store.records[idx]["status"] = req.status
-            store.live_state["status_overrides"][cid] = req.status
-            if note:
-                store.records[idx]["resolution_note"] = note
-                store.live_state.setdefault("resolution_notes", {})[cid] = note
+            store.records[idx]["status"] = canonical_status
+            store.live_state["status_overrides"][cid] = canonical_status
+
+            if canonical_status == "Resolved":
+                store.records[idx]["resolved_at"] = now_iso
+                if note:
+                    store.records[idx]["resolution_note"] = note
+                    store.live_state.setdefault("resolution_notes", {})[cid] = note
+            else:
+                store.records[idx]["resolution_note"] = ""
+                store.records[idx]["resolved_at"] = ""
+                store.live_state.get("resolution_notes", {}).pop(cid, None)
+
             updated_ids.append(cid)
+            updated_tickets.append(
+                {
+                    "complaint_id": cid,
+                    "status": canonical_status,
+                    "resolution_note": str(store.records[idx].get("resolution_note", "")),
+                    "resolved_at": str(store.records[idx].get("resolved_at", "")),
+                }
+            )
 
         if updated_ids:
             updated_set = set(updated_ids)
             for item in store.live_state["new_complaints"]:
-                if item["complaint_id"] in updated_set:
-                    item["status"] = req.status
-                    if note:
-                        item["resolution_note"] = note
+                cid = item["complaint_id"]
+                if cid in updated_set:
+                    item["status"] = canonical_status
+                    if canonical_status == "Resolved":
+                        item["resolved_at"] = now_iso
+                        if note:
+                            item["resolution_note"] = note
+                    else:
+                        item["resolution_note"] = ""
+                        item["resolved_at"] = ""
             store._save_live_state_locked()
 
     if not updated_ids:
@@ -1557,8 +1931,11 @@ def patch_tickets_status(req: TicketStatusPatchRequest) -> TicketStatusPatchResp
 
     return TicketStatusPatchResponse(
         updated_count=len(updated_ids),
-        status=req.status,
+        status=canonical_status,
         ticket_ids=updated_ids,
+        missing_ids=missing_ids,
+        kpis=compute_live_kpis("live"),
+        updated_tickets=updated_tickets,
     )
 
 
@@ -1586,6 +1963,7 @@ def get_ticket_detail(ticket_id: str) -> TicketDetailResponse:
         department=rec["department"],
         severity=rec.get("priority", "ROUTINE"),
         location=rec.get("location_label", rec["ward"]),
+        pincode=get_record_pincode(rec),
         created_at=str(rec.get("created_at") or rec.get("date", "")),
         resolution_note=str(rec.get("resolution_note", "")),
         cluster_size=max(1, cluster_size),
@@ -1595,82 +1973,117 @@ def get_ticket_detail(ticket_id: str) -> TicketDetailResponse:
 @app.get("/api/semantic-map")
 def get_semantic_map(
     scope: Literal["live", "all"] = Query("live"),
+    department: str = Query(""),
+    state: str = Query(""),
+    pincode: str = Query(""),
+    status: str = Query(""),
 ) -> list[dict[str, Any]]:
+    dept_filter = department.strip()
+    state_filter = state.strip()
+    pin_filter = pincode.strip()
+    status_filter = status.strip()
+
+    if pin_filter and not PINCODE_LOOKUP_RE.match(pin_filter):
+        raise HTTPException(
+            status_code=400,
+            detail="Invalid Indian PIN code filter. Must be 6 digits starting with 1-9.",
+        )
+
+    norm_status_filter = ""
+    if status_filter and status_filter.lower() not in ("all", "any"):
+        norm_status_filter = normalize_status(status_filter)
+
     with store.lock:
         indices = store.get_scope_indices(scope)
-        return [
+        records_snapshot = [store.records[i] for i in indices]
+
+    seen_pin_coords: dict[tuple[float, float], str] = {}
+    results: list[dict[str, Any]] = []
+
+    for rec in records_snapshot:
+        rec_dept = str(rec.get("department", ""))
+        rec_state = str(rec.get("state", ""))
+        rec_pin = get_record_pincode(rec)
+        rec_status = safe_normalize_status(str(rec.get("status", "Open")))
+
+        if dept_filter and dept_filter.lower() not in ("all", "all departments"):
+            if rec_dept.lower() != dept_filter.lower():
+                continue
+        if state_filter and state_filter.lower() not in ("all", "all india"):
+            if rec_state.lower() != state_filter.lower():
+                continue
+        if pin_filter and rec_pin != pin_filter:
+            continue
+        if norm_status_filter and rec_status != norm_status_filter:
+            continue
+
+        raw_lat = float(rec.get("lat", 22.5))
+        raw_lon = float(rec.get("lng", 79.0))
+        coord_bucket = (round(raw_lat, 3), round(raw_lon, 3))
+        if rec_pin:
+            first_pin = seen_pin_coords.get(coord_bucket)
+            if first_pin is None:
+                seen_pin_coords[coord_bucket] = rec_pin
+            elif first_pin != rec_pin:
+                h = sum(ord(ch) * (idx + 1) for idx, ch in enumerate(rec_pin))
+                raw_lat += ((h % 7) - 3) * 0.008
+                raw_lon += (((h // 7) % 7) - 3) * 0.008
+
+        clamped_lat = round(min(38.0, max(5.5, raw_lat)), 6)
+        clamped_lon = round(min(99.0, max(66.0, raw_lon)), 6)
+
+        cid = str(rec["complaint_id"])
+        text = str(rec["complaint_text"])
+        city = str(rec.get("city") or rec.get("city_or_pin") or "")
+        locality = str(rec.get("locality") or rec.get("landmark") or "")
+        location_label = str(rec.get("location_label") or rec.get("ward") or "")
+        canonical_location = str(
+            rec.get("location")
+            or (f"{location_label} - {rec_pin}" if rec_pin and location_label else location_label)
+        )
+        sub_title = str(rec.get("sub_issue_title", ""))
+        severity = str(rec.get("priority", "ROUTINE"))
+
+        results.append(
             {
-                "complaint_id": store.records[i]["complaint_id"],
-                "complaint_text": store.records[i]["complaint_text"],
-                "language": store.records[i]["language"],
-                "department": store.records[i]["department"],
-                "sub_issue_id": store.records[i].get("sub_issue_id", ""),
-                "sub_issue_title": store.records[i].get("sub_issue_title", ""),
-                "sla": store.records[i].get("sla", "48 Hours"),
-                "priority": store.records[i].get("priority", "ROUTINE"),
-                "ward": store.records[i]["location_label"],
-                "state": store.records[i].get("state", ""),
-                "city_or_pin": store.records[i].get("city_or_pin", ""),
-                "landmark": store.records[i].get("landmark", ""),
-                "location_label": store.records[i]["location_label"],
-                "lat": store.records[i].get("lat", 22.5),
-                "lng": store.records[i].get("lng", 79.0),
-                "status": store.records[i]["status"],
-                "created_at": str(store.records[i].get("created_at", "")),
-                "umap_x": store.records[i]["umap_x"],
-                "umap_y": store.records[i]["umap_y"],
+                "complaint_id": cid,
+                "ticket_id": cid,
+                "complaint_text": text,
+                "text": text,
+                "language": str(rec["language"]),
+                "script_tag": str(rec["language"]),
+                "department": rec_dept,
+                "sub_issue_id": str(rec.get("sub_issue_id", "")),
+                "sub_issue_title": sub_title,
+                "sub_issue": sub_title,
+                "sla": str(rec.get("sla", "48 Hours")),
+                "priority": severity,
+                "severity": severity,
+                "ward": location_label,
+                "state": rec_state,
+                "city_or_pin": city,
+                "city": city,
+                "landmark": locality,
+                "locality": locality,
+                "pincode": rec_pin,
+                "location_label": location_label,
+                "location": canonical_location,
+                "lat": clamped_lat,
+                "lng": clamped_lon,
+                "lon": clamped_lon,
+                "status": rec_status,
+                "resolution_note": str(rec.get("resolution_note", "")),
+                "created_at": str(rec.get("created_at", "")),
+                "umap_x": float(rec.get("umap_x", 0.0)),
+                "umap_y": float(rec.get("umap_y", 0.0)),
             }
-            for i in indices
-        ]
+        )
+
+    return results
 
 
 @app.get("/api/stats")
 def get_stats(
     scope: Literal["live", "all"] = Query("live"),
 ) -> dict[str, Any]:
-    with store.lock:
-        indices = store.get_scope_indices(scope)
-        records = [store.records[i] for i in indices]
-        embeddings = (
-            store.embeddings[indices]
-            if indices
-            else np.empty((0, 0), dtype=np.float32)
-        )
-        hazard_vecs = store.hazard_vecs
-        dept_names = list(store.dept_names)
-
-    total_complaints = len(records)
-    languages_bridged = len({rec["language"] for rec in records})
-    resolved_count = sum(1 for rec in records if rec["status"] == "Resolved")
-
-    if total_complaints > 0:
-        hazard_scores = (embeddings @ hazard_vecs.T).max(axis=1)
-        critical_emergencies = int(np.sum(hazard_scores >= EMERGENCY_CRITICAL_HAZARD))
-    else:
-        critical_emergencies = 0
-
-    dept_counter = Counter(rec["department"] for rec in records)
-    department_counts = {name: int(dept_counter.get(name, 0)) for name in dept_names}
-
-    active_surges = 0
-    if total_complaints >= 2:
-        sims = embeddings @ embeddings.T
-        dist_matrix = np.clip(1.0 - sims, 0.0, 2.0)
-        labels = AgglomerativeClustering(
-            n_clusters=None,
-            distance_threshold=0.20,
-            metric="precomputed",
-            linkage="average",
-        ).fit_predict(dist_matrix)
-        cluster_sizes = Counter(int(lbl) for lbl in labels)
-        active_surges = sum(1 for count in cluster_sizes.values() if count >= 2)
-
-    return {
-        "scope": scope,
-        "total_complaints": total_complaints,
-        "languages_bridged": languages_bridged,
-        "critical_emergencies": critical_emergencies,
-        "active_surges": active_surges,
-        "resolved_count": resolved_count,
-        "department_counts": department_counts,
-    }
+    return compute_live_kpis(scope)

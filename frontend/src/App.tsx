@@ -98,7 +98,11 @@ export default function App() {
             />
           )}
           {activeTab === "map" && (
-            <SemanticMap refreshSignal={refreshSignal} isDark={isDark} />
+            <SemanticMap
+              refreshSignal={refreshSignal}
+              isDark={isDark}
+              onStatusUpdated={() => setRefreshSignal((prev) => prev + 1)}
+            />
           )}
         </motion.div>
       </main>

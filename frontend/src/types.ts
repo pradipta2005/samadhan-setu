@@ -2,7 +2,7 @@ export type TabKey = "citizen" | "command" | "map";
 
 export type DataScope = "live" | "all";
 
-export type ClusterGeoScope = "pan_india" | "local";
+export type ClusterGeoScope = "pan_india" | "local" | "same_city" | "same_pin";
 
 export type UrgentSortMode = "urgency" | "newest";
 
@@ -29,6 +29,16 @@ export interface DemoChip {
   query_text: string;
   expected_department: string | null;
   is_spam: boolean;
+  pincode?: string;
+}
+
+export interface PinLookupResult {
+  found: boolean;
+  pincode: string;
+  district: string;
+  state: string;
+  areas: string[];
+  source?: string;
 }
 
 export interface AnalyzeRequest {
@@ -36,6 +46,7 @@ export interface AnalyzeRequest {
   state: string;
   city_or_pin: string;
   landmark: string;
+  pincode?: string;
   ward?: string;
   text: string;
   threshold: number;
@@ -114,9 +125,16 @@ export interface ConfirmIssueResponse {
 export interface StatsResponse {
   scope?: DataScope;
   total_complaints: number;
+  total_grievances?: number;
+  open_tickets?: number;
+  in_progress_tickets?: number;
+  resolved_tickets?: number;
   languages_bridged: number;
   critical_emergencies: number;
+  critical_active?: number;
+  critical_total?: number;
   active_surges: number;
+  total_clusters?: number;
   resolved_count: number;
   department_counts: Record<string, number>;
 }
@@ -132,9 +150,11 @@ export interface ClusterSummary {
   cluster_id: string;
   medoid_text: string;
   department: string;
+  sub_issue?: string | null;
   top_ward: string;
   location_label: string;
   locations: string[];
+  pincode?: string | null;
   count: number;
   languages: Record<string, number>;
   status: GrievanceStatus;
@@ -154,6 +174,7 @@ export interface SubIssueCitizenTicket {
   complaint_text: string;
   language: string;
   location_label: string;
+  pincode?: string | null;
   priority: PriorityLevel;
   status: GrievanceStatus;
   created_at?: string;
@@ -205,6 +226,7 @@ export interface UrgentTicket {
   state: string;
   city_or_pin: string;
   landmark: string;
+  pincode?: string | null;
   location_label: string;
   status: GrievanceStatus;
   date: string;
@@ -225,6 +247,14 @@ export interface TicketStatusPatchResponse {
   updated_count: number;
   status: "Open" | "In Progress" | "Resolved";
   ticket_ids: string[];
+  missing_ids?: string[];
+  kpis?: StatsResponse;
+  updated_tickets?: Array<{
+    complaint_id: string;
+    status: "Open" | "In Progress" | "Resolved";
+    resolution_note?: string;
+    resolved_at?: string;
+  }>;
 }
 
 export interface TicketDetailResponse {
@@ -233,6 +263,7 @@ export interface TicketDetailResponse {
   department: string;
   severity: string;
   location: string;
+  pincode?: string | null;
   created_at: string;
   resolution_note: string;
   cluster_size: number;
@@ -240,21 +271,32 @@ export interface TicketDetailResponse {
 
 export interface SemanticPoint {
   complaint_id: string;
+  ticket_id?: string;
   complaint_text: string;
+  text?: string;
   language: string;
+  script_tag?: string;
   department: string;
   sub_issue_id?: string;
   sub_issue_title?: string;
+  sub_issue?: string;
   sla?: string;
   priority?: PriorityLevel;
+  severity?: PriorityLevel;
   ward: string;
   state?: string;
   city_or_pin?: string;
+  city?: string;
   landmark?: string;
+  locality?: string;
+  pincode?: string | null;
   location_label?: string;
+  location?: string;
   lat: number;
   lng: number;
+  lon?: number;
   status: GrievanceStatus;
+  resolution_note?: string;
   created_at?: string;
   umap_x: number;
   umap_y: number;

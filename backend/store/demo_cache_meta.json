@@ -6,7 +6,8 @@
     "script": "Bengali",
     "query_text": "Ward 12 বাজারের কাছে রাস্তার ডিভাইডার ভাঙা এবং বিশাল গর্ত, প্রতিদিন দুর্ঘটনা ঘটছে।",
     "expected_department": "Roads & Infrastructure",
-    "is_spam": false
+    "is_spam": false,
+    "pincode": "700001"
   },
   {
     "id": "DEMO_HI",
@@ -15,7 +16,8 @@
     "script": "Devanagari",
     "query_text": "Ward 15 स्टेशन रोड पर बिजली का नंगा हाई वोल्टेज तार नीचे लटक रहा है, करंट लगने का खतरा है।",
     "expected_department": "Electricity",
-    "is_spam": false
+    "is_spam": false,
+    "pincode": "110001"
   },
   {
     "id": "DEMO_TA",
@@ -24,7 +26,8 @@
     "script": "Tamil",
     "query_text": "வார்டு 12 சந்தை அருகே சாலை தடுப்பு உடைந்து பெரிய பள்ளம் உள்ளது, தினமும் விபத்து நடக்கிறது.",
     "expected_department": "Roads & Infrastructure",
-    "is_spam": false
+    "is_spam": false,
+    "pincode": "600017"
   },
   {
     "id": "DEMO_MR",
@@ -33,7 +36,8 @@
     "script": "Devanagari",
     "query_text": "प्रभाग ०७ मध्ये गेल्या आठवड्यापासून नळाला गढूळ आणि दुर्गंधीयुक्त सीवरचे पाणी येत आहे.",
     "expected_department": "Water Supply",
-    "is_spam": false
+    "is_spam": false,
+    "pincode": "411038"
   },
   {
     "id": "DEMO_HINGLISH",
@@ -42,7 +46,8 @@
     "script": "Latin (Code-Mixed)",
     "query_text": "Sarkari hospital Model Town ke emergency ward mein doctor 3 din se nahi aa rahe, patient ki halat serious hai.",
     "expected_department": "Healthcare & Hospitals",
-    "is_spam": false
+    "is_spam": false,
+    "pincode": "500016"
   },
   {
     "id": "DEMO_BANGLISH",
@@ -51,7 +56,8 @@
     "script": "Latin (Code-Mixed)",
     "query_text": "Ward 12 bazar er kache road divider 3 din dhore bhanga, bike accident hocche.",
     "expected_department": "Roads & Infrastructure",
-    "is_spam": false
+    "is_spam": false,
+    "pincode": "711101"
   },
   {
     "id": "DEMO_EN",
@@ -60,7 +66,8 @@
     "script": "Latin",
     "query_text": "Fair price shop dealer in Ward 04 is under-weighing wheat and rice and charging extra money.",
     "expected_department": "Ration & Public Distribution System",
-    "is_spam": false
+    "is_spam": false,
+    "pincode": "800001"
   },
   {
     "id": "DEMO_SPAM",
@@ -69,6 +76,7 @@
     "script": "Latin",
     "query_text": "India won the cricket match yesterday",
     "expected_department": null,
-    "is_spam": true
+    "is_spam": true,
+    "pincode": "400001"
   }
 ]

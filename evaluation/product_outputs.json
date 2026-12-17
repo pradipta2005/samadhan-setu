@@ -1,12 +1,20 @@
 [
   {
-    "query_id": "Q01",
+    "id": "Q01",
     "language": "Bengali",
     "script": "Bengali",
-    "pair_group": "pair_electric_wire",
+    "query": "হাওড়া শিবপুর বাজারে রাস্তার পাশে হাই ভোল্টেজ ইলেকট্রিক তার বিপজ্জনকভাবে ঝুলছে",
+    "pincode": "711101",
+    "pin_lookup": {
+      "pincode": "711101",
+      "district": "Howrah",
+      "state": "West Bengal",
+      "areas_count": 8
+    },
+    "pair_group": "pair_howrah_wire",
     "expected_department": "Electricity",
+    "expected_severity": "CRITICAL",
     "expected_out_of_scope": false,
-    "input_text": "হাওড়া শিবপুর বাজারে রাস্তার পাশে হাই ভোল্টেজ ইলেকট্রিক তার বিপজ্জনকভাবে ঝুলছে",
     "response": {
       "department": "Electricity",
       "department_code": "DEPT-ELEC",
@@ -15,8 +23,12 @@
       "priority": "CRITICAL",
       "hazard_score": 0.8114,
       "personal_score": 0.5288,
-      "ward_duplicates": 2,
-      "national_duplicates": 12,
+      "sub_issue": {
+        "id": "ELEC-01",
+        "title": "Live Hanging or Exposed High-Voltage Wire",
+        "sla": "2 Hours (Immediate Dispatch)",
+        "confidence": 76.91
+      },
       "top_departments": [
         {
           "department": "Electricity",
@@ -35,69 +47,6 @@
           "code": "DEPT-SANI",
           "confidence": 65.99,
           "score": 0.6599
-        }
-      ],
-      "sub_issue": {
-        "id": "ELEC-01",
-        "title": "Live Hanging or Exposed High-Voltage Wire",
-        "sla": "2 Hours (Immediate Dispatch)",
-        "confidence": 76.91
-      },
-      "twins": [
-        {
-          "complaint_id": "JV-20261216-0001",
-          "complaint_text": "হাওড়া শিবপুর ট্রাম ডিপোর কাছে রাস্তায় হাই ভোল্টেজ ইলেকট্রিক তার নিচে ঝুলছে, যেকোনো সময় শক লাগার বিপদ।",
-          "language": "bn",
-          "department": "Electricity",
-          "ward": "Howrah, West Bengal",
-          "status": "Open",
-          "upvotes": 0,
-          "similarity": 86.01,
-          "same_ward": true
-        },
-        {
-          "complaint_id": "JV-20261216-0002",
-          "complaint_text": "Howrah Kadamtala bazar er kache live electric wire jhulche, rastay current lagar bhoy ache.",
-          "language": "banglish",
-          "department": "Electricity",
-          "ward": "Howrah, West Bengal",
-          "status": "Pending",
-          "upvotes": 0,
-          "similarity": 81.99,
-          "same_ward": true
-        },
-        {
-          "complaint_id": "GRV_22L_024",
-          "complaint_text": "Ward 15 स्टेशन रोड पर बिजली का हाई वोल्टेज तार नीचे लटक रहा है, करंट लगने का खतरा है।",
-          "language": "hi",
-          "department": "Electricity",
-          "ward": "Ward 15 - Station",
-          "status": "Pending",
-          "upvotes": 0,
-          "similarity": 80.99,
-          "same_ward": false
-        },
-        {
-          "complaint_id": "GRV_22L_027",
-          "complaint_text": "వార్డ్ 15 స్టేషన్ రోడ్డులో హై వోల్టేజ్ విద్యుత్ తీగ కిందకు వేలాడుతోంది, షాక్ కొట్టే ప్రమాదం ఉంది.",
-          "language": "te",
-          "department": "Electricity",
-          "ward": "Ward 15 - Station",
-          "status": "Pending",
-          "upvotes": 0,
-          "similarity": 80.28,
-          "same_ward": false
-        },
-        {
-          "complaint_id": "GRV100288",
-          "complaint_text": "Respected Sir, Electricity wire loose latak rahi h Shastri Colony mein, accident ka khatra hai, turant thik karwaye.",
-          "language": "en_hinglish",
-          "department": "Electricity",
-          "ward": "Ward 15 - Station",
-          "status": "Pending",
-          "upvotes": 0,
-          "similarity": 80.28,
-          "same_ward": false
         }
       ],
       "explainability": {
@@ -122,20 +71,60 @@
         },
         "out_of_scope_reason": null
       },
-      "submitted": false,
-      "ticket_id": null,
-      "created_at": null,
+      "twins": [
+        {
+          "complaint_id": "JV-20261216-0001",
+          "complaint_text": "হাওড়া শিবপুর ট্রাম ডিপোর কাছে রাস্তায় হাই ভোল্টেজ ইলেকট্রিক তার নিচে ঝুলছে, যেকোনো সময় শক লাগার বিপদ।",
+          "language": "bn",
+          "department": "Electricity",
+          "ward": "Howrah, West Bengal",
+          "status": "In Progress",
+          "upvotes": 0,
+          "similarity": 86.01,
+          "same_ward": true
+        },
+        {
+          "complaint_id": "JV-20261216-0002",
+          "complaint_text": "Howrah Kadamtala bazar er kache live electric wire jhulche, rastay current lagar bhoy ache.",
+          "language": "banglish",
+          "department": "Electricity",
+          "ward": "Howrah, West Bengal",
+          "status": "Resolved",
+          "upvotes": 0,
+          "similarity": 81.99,
+          "same_ward": true
+        },
+        {
+          "complaint_id": "GRV_22L_024",
+          "complaint_text": "Ward 15 स्टेशन रोड पर बिजली का हाई वोल्टेज तार नीचे लटक रहा है, करंट लगने का खतरा है।",
+          "language": "hi",
+          "department": "Electricity",
+          "ward": "Ward 15 - Station",
+          "status": "Pending",
+          "upvotes": 0,
+          "similarity": 80.99,
+          "same_ward": false
+        }
+      ],
       "used_demo_cache": false
     }
   },
   {
-    "query_id": "Q02",
+    "id": "Q02",
     "language": "English",
     "script": "Latin",
-    "pair_group": "pair_electric_wire",
+    "query": "A live high-voltage electrical wire is dangling dangerously beside the main market road in Shibpur Howrah",
+    "pincode": "711101",
+    "pin_lookup": {
+      "pincode": "711101",
+      "district": "Howrah",
+      "state": "West Bengal",
+      "areas_count": 8
+    },
+    "pair_group": "pair_howrah_wire",
     "expected_department": "Electricity",
+    "expected_severity": "CRITICAL",
     "expected_out_of_scope": false,
-    "input_text": "A live high-voltage electrical wire is dangling dangerously beside the main market road in Shibpur Howrah",
     "response": {
       "department": "Electricity",
       "department_code": "DEPT-ELEC",
@@ -144,8 +133,12 @@
       "priority": "CRITICAL",
       "hazard_score": 0.8083,
       "personal_score": 0.5245,
-      "ward_duplicates": 2,
-      "national_duplicates": 9,
+      "sub_issue": {
+        "id": "ELEC-01",
+        "title": "Live Hanging or Exposed High-Voltage Wire",
+        "sla": "2 Hours (Immediate Dispatch)",
+        "confidence": 78.78
+      },
       "top_departments": [
         {
           "department": "Electricity",
@@ -164,69 +157,6 @@
           "code": "DEPT-SANI",
           "confidence": 66.91,
           "score": 0.6691
-        }
-      ],
-      "sub_issue": {
-        "id": "ELEC-01",
-        "title": "Live Hanging or Exposed High-Voltage Wire",
-        "sla": "2 Hours (Immediate Dispatch)",
-        "confidence": 78.78
-      },
-      "twins": [
-        {
-          "complaint_id": "JV-20261216-0001",
-          "complaint_text": "হাওড়া শিবপুর ট্রাম ডিপোর কাছে রাস্তায় হাই ভোল্টেজ ইলেকট্রিক তার নিচে ঝুলছে, যেকোনো সময় শক লাগার বিপদ।",
-          "language": "bn",
-          "department": "Electricity",
-          "ward": "Howrah, West Bengal",
-          "status": "Open",
-          "upvotes": 0,
-          "similarity": 81.7,
-          "same_ward": true
-        },
-        {
-          "complaint_id": "JV-20261216-0002",
-          "complaint_text": "Howrah Kadamtala bazar er kache live electric wire jhulche, rastay current lagar bhoy ache.",
-          "language": "banglish",
-          "department": "Electricity",
-          "ward": "Howrah, West Bengal",
-          "status": "Pending",
-          "upvotes": 0,
-          "similarity": 81.01,
-          "same_ward": true
-        },
-        {
-          "complaint_id": "GRV100221",
-          "complaint_text": "Respected Sir, Electricity wire loose latak rahi h Kanpur mein, accident ka khatra hai, turant thik karwaye.",
-          "language": "en_hinglish",
-          "department": "Electricity",
-          "ward": "Ward 15 - Station",
-          "status": "Pending",
-          "upvotes": 0,
-          "similarity": 81.48,
-          "same_ward": false
-        },
-        {
-          "complaint_id": "GRV100288",
-          "complaint_text": "Respected Sir, Electricity wire loose latak rahi h Shastri Colony mein, accident ka khatra hai, turant thik karwaye.",
-          "language": "en_hinglish",
-          "department": "Electricity",
-          "ward": "Ward 15 - Station",
-          "status": "Pending",
-          "upvotes": 0,
-          "similarity": 80.49,
-          "same_ward": false
-        },
-        {
-          "complaint_id": "GRV100341",
-          "complaint_text": "Dear officer, Electricity wire loose latak rahi hai Kotwali area mein, accident ka khatra hai, turant thik karwaye.",
-          "language": "en_hinglish",
-          "department": "Electricity",
-          "ward": "Ward 07 - North",
-          "status": "Pending",
-          "upvotes": 0,
-          "similarity": 80.13,
-          "same_ward": false
         }
       ],
       "explainability": {
@@ -251,20 +181,280 @@
         },
         "out_of_scope_reason": null
       },
-      "submitted": false,
-      "ticket_id": null,
-      "created_at": null,
+      "twins": [
+        {
+          "complaint_id": "JV-20261216-0001",
+          "complaint_text": "হাওড়া শিবপুর ট্রাম ডিপোর কাছে রাস্তায় হাই ভোল্টেজ ইলেকট্রিক তার নিচে ঝুলছে, যেকোনো সময় শক লাগার বিপদ।",
+          "language": "bn",
+          "department": "Electricity",
+          "ward": "Howrah, West Bengal",
+          "status": "In Progress",
+          "upvotes": 0,
+          "similarity": 81.7,
+          "same_ward": true
+        },
+        {
+          "complaint_id": "JV-20261216-0002",
+          "complaint_text": "Howrah Kadamtala bazar er kache live electric wire jhulche, rastay current lagar bhoy ache.",
+          "language": "banglish",
+          "department": "Electricity",
+          "ward": "Howrah, West Bengal",
+          "status": "Resolved",
+          "upvotes": 0,
+          "similarity": 81.01,
+          "same_ward": true
+        },
+        {
+          "complaint_id": "GRV100221",
+          "complaint_text": "Respected Sir, Electricity wire loose latak rahi h Kanpur mein, accident ka khatra hai, turant thik karwaye.",
+          "language": "en_hinglish",
+          "department": "Electricity",
+          "ward": "Ward 15 - Station",
+          "status": "Pending",
+          "upvotes": 0,
+          "similarity": 81.48,
+          "same_ward": false
+        }
+      ],
       "used_demo_cache": false
     }
   },
   {
-    "query_id": "Q03",
+    "id": "Q03",
+    "language": "Hinglish",
+    "script": "Latin (Code-Mixed)",
+    "query": "Sarkari hospital Model Town ke emergency ward mein doctor 3 din se nahi aa rahe, patient ki halat serious hai.",
+    "pincode": "500016",
+    "pin_lookup": {
+      "pincode": "500016",
+      "district": "Hyderabad",
+      "state": "Telangana",
+      "areas_count": 2
+    },
+    "pair_group": "pair_hyderabad_hospital",
+    "expected_department": "Healthcare & Hospitals",
+    "expected_severity": "CRITICAL",
+    "expected_out_of_scope": false,
+    "response": {
+      "department": "Healthcare & Hospitals",
+      "department_code": "DEPT-HLTH",
+      "is_out_of_scope": false,
+      "rejection_reason": null,
+      "priority": "CRITICAL",
+      "hazard_score": 0.7662,
+      "personal_score": 0.576,
+      "sub_issue": {
+        "id": "HLTH-01",
+        "title": "Absence of Doctors & Emergency Negligence",
+        "sla": "2 Hours (Critical)",
+        "confidence": 81.59
+      },
+      "top_departments": [
+        {
+          "department": "Healthcare & Hospitals",
+          "code": "DEPT-HLTH",
+          "confidence": 87.24,
+          "score": 0.8724
+        },
+        {
+          "department": "Sanitation & Garbage",
+          "code": "DEPT-SANI",
+          "confidence": 74.93,
+          "score": 0.7493
+        },
+        {
+          "department": "Police & Law and Order",
+          "code": "DEPT-POLC",
+          "confidence": 73.12,
+          "score": 0.7312
+        }
+      ],
+      "explainability": {
+        "top_departments": [
+          {
+            "department": "Healthcare & Hospitals",
+            "score": 0.8724
+          },
+          {
+            "department": "Sanitation & Garbage",
+            "score": 0.7493
+          },
+          {
+            "department": "Police & Law and Order",
+            "score": 0.7312
+          }
+        ],
+        "matched_hazard": {
+          "code": "HLTH-01",
+          "label": "Hospital emergency ward has no doctor critical patient life in danger",
+          "score": 0.7662
+        },
+        "out_of_scope_reason": null
+      },
+      "twins": [
+        {
+          "complaint_id": "JV-20261217-0020",
+          "complaint_text": "Sarkari hospital Model Town ke emergency ward mein doctor 3 din se nahi aa rahe, patient ki halat serious hai.",
+          "language": "en_hinglish",
+          "department": "Healthcare & Hospitals",
+          "ward": "Hyderabad, Telangana",
+          "status": "Resolved",
+          "upvotes": 0,
+          "similarity": 100.0,
+          "same_ward": true
+        },
+        {
+          "complaint_id": "JV-20261216-0007",
+          "complaint_text": "హైదరాబాద్ అమీర్‌పేట ప్రభుత్వ ఆసుపత్రిలో ఎమర్జెన్సీ వార్డులో డాక్టర్ అందుబాటులో లేరు, రోగులకు చికిత్స అందడం లేదు.",
+          "language": "te",
+          "department": "Healthcare & Hospitals",
+          "ward": "Hyderabad, Telangana",
+          "status": "In Progress",
+          "upvotes": 0,
+          "similarity": 83.33,
+          "same_ward": true
+        },
+        {
+          "complaint_id": "GRV101678",
+          "complaint_text": "महोदय, Ambulance Raipur bulane par 3 days ghante late aayi, emergency case tha.",
+          "language": "hi_mixed",
+          "department": "Healthcare & Hospitals",
+          "ward": "Ward 12 - Market",
+          "status": "Pending",
+          "upvotes": 0,
+          "similarity": 86.08,
+          "same_ward": false
+        }
+      ],
+      "used_demo_cache": true
+    }
+  },
+  {
+    "id": "Q04",
+    "language": "Telugu",
+    "script": "Telugu",
+    "query": "ప్రభుత్వ ఆసుపత్రి ఎమర్జెన్సీ వార్డులో 3 రోజులుగా డాక్టర్లు రావడం లేదు, రోగుల పరిస్థితి విషమంగా ఉంది.",
+    "pincode": "500016",
+    "pin_lookup": {
+      "pincode": "500016",
+      "district": "Hyderabad",
+      "state": "Telangana",
+      "areas_count": 2
+    },
+    "pair_group": "pair_hyderabad_hospital",
+    "expected_department": "Healthcare & Hospitals",
+    "expected_severity": "CRITICAL",
+    "expected_out_of_scope": false,
+    "response": {
+      "department": "Healthcare & Hospitals",
+      "department_code": "DEPT-HLTH",
+      "is_out_of_scope": false,
+      "rejection_reason": null,
+      "priority": "CRITICAL",
+      "hazard_score": 0.727,
+      "personal_score": 0.475,
+      "sub_issue": {
+        "id": "HLTH-01",
+        "title": "Absence of Doctors & Emergency Negligence",
+        "sla": "2 Hours (Critical)",
+        "confidence": 81.22
+      },
+      "top_departments": [
+        {
+          "department": "Healthcare & Hospitals",
+          "code": "DEPT-HLTH",
+          "confidence": 79.01,
+          "score": 0.7901
+        },
+        {
+          "department": "Employment & Labour",
+          "code": "DEPT-LABR",
+          "confidence": 64.74,
+          "score": 0.6474
+        },
+        {
+          "department": "Sanitation & Garbage",
+          "code": "DEPT-SANI",
+          "confidence": 64.48,
+          "score": 0.6448
+        }
+      ],
+      "explainability": {
+        "top_departments": [
+          {
+            "department": "Healthcare & Hospitals",
+            "score": 0.7901
+          },
+          {
+            "department": "Employment & Labour",
+            "score": 0.6474
+          },
+          {
+            "department": "Sanitation & Garbage",
+            "score": 0.6448
+          }
+        ],
+        "matched_hazard": {
+          "code": "HLTH-01",
+          "label": "Hospital emergency ward has no doctor critical patient life in danger",
+          "score": 0.727
+        },
+        "out_of_scope_reason": null
+      },
+      "twins": [
+        {
+          "complaint_id": "JV-20261217-0020",
+          "complaint_text": "Sarkari hospital Model Town ke emergency ward mein doctor 3 din se nahi aa rahe, patient ki halat serious hai.",
+          "language": "en_hinglish",
+          "department": "Healthcare & Hospitals",
+          "ward": "Hyderabad, Telangana",
+          "status": "Resolved",
+          "upvotes": 0,
+          "similarity": 84.08,
+          "same_ward": true
+        },
+        {
+          "complaint_id": "JV-20261216-0007",
+          "complaint_text": "హైదరాబాద్ అమీర్‌పేట ప్రభుత్వ ఆసుపత్రిలో ఎమర్జెన్సీ వార్డులో డాక్టర్ అందుబాటులో లేరు, రోగులకు చికిత్స అందడం లేదు.",
+          "language": "te",
+          "department": "Healthcare & Hospitals",
+          "ward": "Hyderabad, Telangana",
+          "status": "In Progress",
+          "upvotes": 0,
+          "similarity": 82.27,
+          "same_ward": true
+        },
+        {
+          "complaint_id": "GRV101678",
+          "complaint_text": "महोदय, Ambulance Raipur bulane par 3 days ghante late aayi, emergency case tha.",
+          "language": "hi_mixed",
+          "department": "Healthcare & Hospitals",
+          "ward": "Ward 12 - Market",
+          "status": "Pending",
+          "upvotes": 0,
+          "similarity": 79.48,
+          "same_ward": false
+        }
+      ],
+      "used_demo_cache": false
+    }
+  },
+  {
+    "id": "Q05",
     "language": "Hindi",
     "script": "Devanagari",
-    "pair_group": "pair_water_pipe",
+    "query": "नगर निगम की मुख्य पानी की पाइपलाइन फट गई है और पिछले दो दिनों से गंदा पानी सड़क पर बह रहा है",
+    "pincode": "800001",
+    "pin_lookup": {
+      "pincode": "800001",
+      "district": "Patna",
+      "state": "Bihar",
+      "areas_count": 19
+    },
+    "pair_group": "pair_patna_water",
     "expected_department": "Water Supply",
+    "expected_severity": "HIGH",
     "expected_out_of_scope": false,
-    "input_text": "नगर निगम की मुख्य पानी की पाइपलाइन फट गई है और पिछले दो दिनों से गंदा पानी सड़क पर बह रहा है",
     "response": {
       "department": "Water Supply",
       "department_code": "DEPT-WATR",
@@ -273,8 +463,12 @@
       "priority": "HIGH",
       "hazard_score": 0.6986,
       "personal_score": 0.5088,
-      "ward_duplicates": 0,
-      "national_duplicates": 5,
+      "sub_issue": {
+        "id": "WATR-02",
+        "title": "Main Water Pipeline Burst & Heavy Leakage",
+        "sla": "6 Hours",
+        "confidence": 78.61
+      },
       "top_departments": [
         {
           "department": "Water Supply",
@@ -295,11 +489,23 @@
           "score": 0.7472
         }
       ],
-      "sub_issue": {
-        "id": "WATR-02",
-        "title": "Main Water Pipeline Burst & Heavy Leakage",
-        "sla": "6 Hours",
-        "confidence": 78.61
+      "explainability": {
+        "top_departments": [
+          {
+            "department": "Water Supply",
+            "score": 0.7943
+          },
+          {
+            "department": "Sanitation & Garbage",
+            "score": 0.7536
+          },
+          {
+            "department": "Roads & Infrastructure",
+            "score": 0.7472
+          }
+        ],
+        "matched_hazard": null,
+        "out_of_scope_reason": null
       },
       "twins": [
         {
@@ -334,62 +540,27 @@
           "upvotes": 0,
           "similarity": 79.16,
           "same_ward": false
-        },
-        {
-          "complaint_id": "GRV_22L_031",
-          "complaint_text": "प्रभाग ०७ मध्ये गेल्या आठवड्यापासून नळाला गढूळ आणि दुर्गंधीयुक्त पिण्याचे पाणी येत आहे.",
-          "language": "mr",
-          "department": "Water Supply",
-          "ward": "Ward 07 - North",
-          "status": "Pending",
-          "upvotes": 0,
-          "similarity": 78.3,
-          "same_ward": false
-        },
-        {
-          "complaint_id": "GRV_22L_029",
-          "complaint_text": "Ward 07 में पिछले एक हफ्ते से नल में गंदा और बदबूदार सीवर का पानी आ रहा है।",
-          "language": "hi",
-          "department": "Water Supply",
-          "ward": "Ward 07 - North",
-          "status": "Pending",
-          "upvotes": 0,
-          "similarity": 78.3,
-          "same_ward": false
         }
       ],
-      "explainability": {
-        "top_departments": [
-          {
-            "department": "Water Supply",
-            "score": 0.7943
-          },
-          {
-            "department": "Sanitation & Garbage",
-            "score": 0.7536
-          },
-          {
-            "department": "Roads & Infrastructure",
-            "score": 0.7472
-          }
-        ],
-        "matched_hazard": null,
-        "out_of_scope_reason": null
-      },
-      "submitted": false,
-      "ticket_id": null,
-      "created_at": null,
       "used_demo_cache": false
     }
   },
   {
-    "query_id": "Q04",
+    "id": "Q06",
     "language": "Hinglish",
-    "script": "Latin",
-    "pair_group": "pair_water_pipe",
+    "script": "Latin (Code-Mixed)",
+    "query": "Main water supply pipeline burst ho gayi hai aur pichle 2 din se ganda paani road par beh raha hai",
+    "pincode": "800001",
+    "pin_lookup": {
+      "pincode": "800001",
+      "district": "Patna",
+      "state": "Bihar",
+      "areas_count": 19
+    },
+    "pair_group": "pair_patna_water",
     "expected_department": "Water Supply",
+    "expected_severity": "HIGH",
     "expected_out_of_scope": false,
-    "input_text": "Main water supply pipeline burst ho gayi hai aur pichle 2 din se ganda paani road par beh raha hai",
     "response": {
       "department": "Water Supply",
       "department_code": "DEPT-WATR",
@@ -398,8 +569,12 @@
       "priority": "HIGH",
       "hazard_score": 0.6801,
       "personal_score": 0.5206,
-      "ward_duplicates": 0,
-      "national_duplicates": 8,
+      "sub_issue": {
+        "id": "WATR-02",
+        "title": "Main Water Pipeline Burst & Heavy Leakage",
+        "sla": "6 Hours",
+        "confidence": 77.06
+      },
       "top_departments": [
         {
           "department": "Water Supply",
@@ -420,11 +595,23 @@
           "score": 0.7386
         }
       ],
-      "sub_issue": {
-        "id": "WATR-02",
-        "title": "Main Water Pipeline Burst & Heavy Leakage",
-        "sla": "6 Hours",
-        "confidence": 77.06
+      "explainability": {
+        "top_departments": [
+          {
+            "department": "Water Supply",
+            "score": 0.8255
+          },
+          {
+            "department": "Roads & Infrastructure",
+            "score": 0.7786
+          },
+          {
+            "department": "Sanitation & Garbage",
+            "score": 0.7386
+          }
+        ],
+        "matched_hazard": null,
+        "out_of_scope_reason": null
       },
       "twins": [
         {
@@ -459,141 +646,93 @@
           "upvotes": 0,
           "similarity": 79.52,
           "same_ward": false
-        },
-        {
-          "complaint_id": "GRV100119",
-          "complaint_text": "Dear officer, हैंडपंप Civil Lines में खराब पड़ा है one week से, गांव में पानी की भारी किल्लत है।",
-          "language": "hi_mixed",
-          "department": "Water Supply",
-          "ward": "Ward 12 - Market",
-          "status": "Pending",
-          "upvotes": 0,
-          "similarity": 79.0,
-          "same_ward": false
-        },
-        {
-          "complaint_id": "GRV100056",
-          "complaint_text": "Sir/Madam, हैंडपंप Jabalpur में खराब पड़ा है 2 hafte से, गांव में पानी की भारी किल्लत है। Please take urgent action.",
-          "language": "hi_mixed",
-          "department": "Water Supply",
-          "ward": "Ward 07 - North",
-          "status": "Pending",
-          "upvotes": 0,
-          "similarity": 79.0,
-          "same_ward": false
         }
       ],
-      "explainability": {
-        "top_departments": [
-          {
-            "department": "Water Supply",
-            "score": 0.8255
-          },
-          {
-            "department": "Roads & Infrastructure",
-            "score": 0.7786
-          },
-          {
-            "department": "Sanitation & Garbage",
-            "score": 0.7386
-          }
-        ],
-        "matched_hazard": null,
-        "out_of_scope_reason": null
-      },
-      "submitted": false,
-      "ticket_id": null,
-      "created_at": null,
       "used_demo_cache": false
     }
   },
   {
-    "query_id": "Q05",
+    "id": "Q07",
     "language": "Tamil",
     "script": "Tamil",
+    "query": "சாலையில் பெரிய பள்ளம் உள்ளது, வாகனங்கள் விபத்துக்குள்ளாகின்றன.",
+    "pincode": "600017",
+    "pin_lookup": {
+      "pincode": "600017",
+      "district": "Chennai",
+      "state": "Tamil Nadu",
+      "areas_count": 4
+    },
     "pair_group": null,
     "expected_department": "Roads & Infrastructure",
+    "expected_severity": "CRITICAL",
     "expected_out_of_scope": false,
-    "input_text": "சாலை நடுவே பெரிய பள்ளம் ஏற்பட்டுள்ளது, இருசக்கர வாகனங்கள் தினமும் விபத்தில் சிக்குகின்றன",
     "response": {
       "department": "Roads & Infrastructure",
       "department_code": "DEPT-ROAD",
       "is_out_of_scope": false,
       "rejection_reason": null,
       "priority": "CRITICAL",
-      "hazard_score": 0.7234,
-      "personal_score": 0.4512,
-      "ward_duplicates": 0,
-      "national_duplicates": 6,
-      "top_departments": [
-        {
-          "department": "Roads & Infrastructure",
-          "code": "DEPT-ROAD",
-          "confidence": 80.28,
-          "score": 0.8028
-        },
-        {
-          "department": "Sanitation & Garbage",
-          "code": "DEPT-SANI",
-          "confidence": 66.87,
-          "score": 0.6687
-        },
-        {
-          "department": "Electricity",
-          "code": "DEPT-ELEC",
-          "confidence": 63.84,
-          "score": 0.6384
-        }
-      ],
+      "hazard_score": 0.7212,
+      "personal_score": 0.4669,
       "sub_issue": {
         "id": "ROAD-01",
         "title": "Deep Potholes & Damaged Road Surface",
         "sla": "48 Hours",
-        "confidence": 77.67
+        "confidence": 82.44
+      },
+      "top_departments": [
+        {
+          "department": "Roads & Infrastructure",
+          "code": "DEPT-ROAD",
+          "confidence": 81.06,
+          "score": 0.8106
+        },
+        {
+          "department": "Sanitation & Garbage",
+          "code": "DEPT-SANI",
+          "confidence": 68.17,
+          "score": 0.6817
+        },
+        {
+          "department": "Police & Law and Order",
+          "code": "DEPT-POLC",
+          "confidence": 64.76,
+          "score": 0.6476
+        }
+      ],
+      "explainability": {
+        "top_departments": [
+          {
+            "department": "Roads & Infrastructure",
+            "score": 0.8106
+          },
+          {
+            "department": "Sanitation & Garbage",
+            "score": 0.6817
+          },
+          {
+            "department": "Police & Law and Order",
+            "score": 0.6476
+          }
+        ],
+        "matched_hazard": {
+          "code": "ROAD-01",
+          "label": "రోడ్డుపై మ్యాన్ హోల్ తెరిచి ఉంది ప్రాణాంతక ప్రమాదాలు జరుగుతున్నాయి",
+          "score": 0.7212
+        },
+        "out_of_scope_reason": null
       },
       "twins": [
         {
-          "complaint_id": "GRV_22L_003",
-          "complaint_text": "வார்டு 12 சந்தை அருகே சாலை தடுப்பு உடைந்து பெரிய பள்ளம் உள்ளது, தினமும் விபத்து நடக்கிறது.",
-          "language": "ta",
+          "complaint_id": "JV-20261216-0005",
+          "complaint_text": "ಬೆಂಗಳೂರು ವೈಟ್‌ಫೀಲ್ಡ್ ಮುಖ್ಯ ರಸ್ತೆಯಲ್ಲಿ ದೊಡ್ಡ ಗುಂಡಿಗಳಿದ್ದು, ಮಳೆ ನೀರು ನಿಂತು ವಾಹನ ಸವಾರರಿಗೆ ಅಪಘಾತವಾಗುತ್ತಿದೆ.",
+          "language": "kn",
           "department": "Roads & Infrastructure",
-          "ward": "Ward 12",
-          "status": "Pending",
+          "ward": "Bengaluru, Karnataka",
+          "status": "Open",
           "upvotes": 0,
-          "similarity": 79.5,
-          "same_ward": false
-        },
-        {
-          "complaint_id": "GRV_22L_011",
-          "complaint_text": "ৱাৰ্ড ১২ বজাৰৰ ওচৰত ৰাস্তাৰ ডিভাইডাৰ ভাঙি ডাঙৰ গাঁত হৈছে, প্ৰতিদিনে দুৰ্ঘটনা ঘটিছে।",
-          "language": "as",
-          "department": "Roads & Infrastructure",
-          "ward": "Ward 12",
-          "status": "Pending",
-          "upvotes": 0,
-          "similarity": 79.46,
-          "same_ward": false
-        },
-        {
-          "complaint_id": "GRV_22L_010",
-          "complaint_text": "ୱାର୍ଡ ୧୨ ବଜାର ନିକଟରେ ରାସ୍ତା ଡିଭାଇଡର ଭାଙ୍ଗି ବଡ଼ ଗାତ ହୋଇଛି, ପ୍ରତିଦିନ ଦୁର୍ଘଟଣା ଘଟୁଛି।",
-          "language": "or",
-          "department": "Roads & Infrastructure",
-          "ward": "Ward 12",
-          "status": "Pending",
-          "upvotes": 0,
-          "similarity": 79.09,
-          "same_ward": false
-        },
-        {
-          "complaint_id": "GRV_22L_002",
-          "complaint_text": "Ward 12 বাজারের কাছে রাস্তার ডিভাইডার ভাঙা এবং বিশাল গর্ত, প্রতিদিন দুর্ঘটনা ঘটছে।",
-          "language": "bn",
-          "department": "Roads & Infrastructure",
-          "ward": "Ward 12",
-          "status": "Pending",
-          "upvotes": 0,
-          "similarity": 78.84,
+          "similarity": 79.25,
           "same_ward": false
         },
         {
@@ -604,46 +743,40 @@
           "ward": "Ward 21 - South",
           "status": "Pending",
           "upvotes": 0,
-          "similarity": 78.13,
+          "similarity": 78.5,
+          "same_ward": false
+        },
+        {
+          "complaint_id": "GRV100507",
+          "complaint_text": "Respected Sir, Indore ki sadak par bada gaddha ho gaya hai, 1 hafta pehle accident bhi hua tha. Kripya jald samadhan karein.",
+          "language": "en_hinglish",
+          "department": "Roads & Infrastructure",
+          "ward": "Ward 21 - South",
+          "status": "Pending",
+          "upvotes": 0,
+          "similarity": 77.99,
           "same_ward": false
         }
       ],
-      "explainability": {
-        "top_departments": [
-          {
-            "department": "Roads & Infrastructure",
-            "score": 0.8028
-          },
-          {
-            "department": "Sanitation & Garbage",
-            "score": 0.6687
-          },
-          {
-            "department": "Electricity",
-            "score": 0.6384
-          }
-        ],
-        "matched_hazard": {
-          "code": "ROAD-01",
-          "label": "खुला मैनहोल और बिना बैरिकेड का गहरा गड्ढा रोज जानलेवा एक्सीडेंट हो रहा ह",
-          "score": 0.7234
-        },
-        "out_of_scope_reason": null
-      },
-      "submitted": false,
-      "ticket_id": null,
-      "created_at": null,
       "used_demo_cache": false
     }
   },
   {
-    "query_id": "Q06",
+    "id": "Q08",
     "language": "Marathi",
     "script": "Devanagari",
+    "query": "आमच्या परिसरात आठ दिवसांपासून कचरा उचललेला नाही आणि सर्वत्र दुर्गंधी पसरली आहे",
+    "pincode": "411038",
+    "pin_lookup": {
+      "pincode": "411038",
+      "district": "Pune",
+      "state": "Maharashtra",
+      "areas_count": 3
+    },
     "pair_group": null,
     "expected_department": "Sanitation & Garbage",
+    "expected_severity": "HIGH",
     "expected_out_of_scope": false,
-    "input_text": "आमच्या परिसरात आठ दिवसांपासून कचरा उचललेला नाही आणि सर्वत्र दुर्गंधी पसरली आहे",
     "response": {
       "department": "Sanitation & Garbage",
       "department_code": "DEPT-SANI",
@@ -652,8 +785,12 @@
       "priority": "HIGH",
       "hazard_score": 0.6316,
       "personal_score": 0.5346,
-      "ward_duplicates": 0,
-      "national_duplicates": 1,
+      "sub_issue": {
+        "id": "SANI-01",
+        "title": "Uncollected Garbage Overflow & Missed Pickup",
+        "sla": "24 Hours",
+        "confidence": 82.48
+      },
       "top_departments": [
         {
           "department": "Sanitation & Garbage",
@@ -674,11 +811,23 @@
           "score": 0.6779
         }
       ],
-      "sub_issue": {
-        "id": "SANI-01",
-        "title": "Uncollected Garbage Overflow & Missed Pickup",
-        "sla": "24 Hours",
-        "confidence": 82.48
+      "explainability": {
+        "top_departments": [
+          {
+            "department": "Sanitation & Garbage",
+            "score": 0.8111
+          },
+          {
+            "department": "Water Supply",
+            "score": 0.6979
+          },
+          {
+            "department": "Roads & Infrastructure",
+            "score": 0.6779
+          }
+        ],
+        "matched_hazard": null,
+        "out_of_scope_reason": null
       },
       "twins": [
         {
@@ -713,349 +862,751 @@
           "upvotes": 0,
           "similarity": 77.54,
           "same_ward": false
-        },
-        {
-          "complaint_id": "GRV100617",
-          "complaint_text": "Respected Sir, सफाई विभाग Gandhi Nagar में डोर टू डोर कचरा कलेक्शन बंद कर चुका है 1 mahine से। Bahut pareshaan hain hum log.",
-          "language": "hi_mixed",
-          "department": "Sanitation & Garbage",
-          "ward": "Ward 15 - Station",
-          "status": "Pending",
-          "upvotes": 0,
-          "similarity": 77.3,
-          "same_ward": false
-        },
-        {
-          "complaint_id": "GRV100590",
-          "complaint_text": "कचरा गाड़ी Bhopal में नहीं आती है 15 din से, गली में गंदगी फैली है। Bahut pareshaan hain hum log.",
-          "language": "hi_mixed",
-          "department": "Sanitation & Garbage",
-          "ward": "Ward 04 - Central",
-          "status": "Pending",
-          "upvotes": 0,
-          "similarity": 76.88,
-          "same_ward": false
         }
       ],
-      "explainability": {
-        "top_departments": [
-          {
-            "department": "Sanitation & Garbage",
-            "score": 0.8111
-          },
-          {
-            "department": "Water Supply",
-            "score": 0.6979
-          },
-          {
-            "department": "Roads & Infrastructure",
-            "score": 0.6779
-          }
-        ],
-        "matched_hazard": null,
-        "out_of_scope_reason": null
-      },
-      "submitted": false,
-      "ticket_id": null,
-      "created_at": null,
       "used_demo_cache": false
     }
   },
   {
-    "query_id": "Q07",
-    "language": "Telugu",
-    "script": "Telugu",
+    "id": "Q09",
+    "language": "Gujarati",
+    "script": "Gujarati",
+    "query": "રસ્તા પર વીજળીનો જીવંત તાર લટકી રહ્યો છે, શોક લાગવાનો ભય છે.",
+    "pincode": "380009",
+    "pin_lookup": {
+      "pincode": "380009",
+      "district": "Ahmadabad",
+      "state": "Gujarat",
+      "areas_count": 4
+    },
     "pair_group": null,
-    "expected_department": "Police & Law and Order",
+    "expected_department": "Electricity",
+    "expected_severity": "CRITICAL",
     "expected_out_of_scope": false,
-    "input_text": "రాత్రి వేళ మా కాలనీలో చైన్ స్నాచింగ్ మరియు దొంగతనాలు పెరిగాయి, పోలీసు గస్తీ అస్సలు లేదు",
     "response": {
-      "department": "Police & Law and Order",
-      "department_code": "DEPT-POLC",
+      "department": "Electricity",
+      "department_code": "DEPT-ELEC",
       "is_out_of_scope": false,
       "rejection_reason": null,
-      "priority": "ROUTINE",
-      "hazard_score": 0.6135,
-      "personal_score": 0.4939,
-      "ward_duplicates": 0,
-      "national_duplicates": 0,
+      "priority": "CRITICAL",
+      "hazard_score": 0.8377,
+      "personal_score": 0.5606,
+      "sub_issue": {
+        "id": "ELEC-01",
+        "title": "Live Hanging or Exposed High-Voltage Wire",
+        "sla": "2 Hours (Immediate Dispatch)",
+        "confidence": 77.13
+      },
       "top_departments": [
         {
-          "department": "Police & Law and Order",
-          "code": "DEPT-POLC",
-          "confidence": 78.6,
-          "score": 0.786
-        },
-        {
-          "department": "Sanitation & Garbage",
-          "code": "DEPT-SANI",
-          "confidence": 67.66,
-          "score": 0.6766
+          "department": "Electricity",
+          "code": "DEPT-ELEC",
+          "confidence": 79.68,
+          "score": 0.7968
         },
         {
           "department": "Roads & Infrastructure",
           "code": "DEPT-ROAD",
-          "confidence": 66.3,
-          "score": 0.663
-        }
-      ],
-      "sub_issue": {
-        "id": "POLC-02",
-        "title": "Nighttime Theft, Snatching & Lack of Patrolling",
-        "sla": "12 Hours",
-        "confidence": 76.23
-      },
-      "twins": [
-        {
-          "complaint_id": "GRV101320",
-          "complaint_text": "Illegal encroachment aur jua Napier Town mohalle mein khule aam chal raha h, police mook drashak bani hai.",
-          "language": "en_hinglish",
-          "department": "Police & Law and Order",
-          "ward": "Ward 21 - South",
-          "status": "Pending",
-          "upvotes": 0,
-          "similarity": 74.04,
-          "same_ward": false
+          "confidence": 71.12,
+          "score": 0.7112
         },
         {
-          "complaint_id": "GRV101434",
-          "complaint_text": "Namaste sir, Illegal encroachment aur jua Indore mohalle mein khule aam chal raha hai, police mook drashak bani hai. कृपया जल्द कार्रवाई करें।",
-          "language": "hi_mixed",
-          "department": "Police & Law and Order",
-          "ward": "Ward 12 - Market",
-          "status": "Pending",
-          "upvotes": 0,
-          "similarity": 73.05,
-          "same_ward": false
-        },
-        {
-          "complaint_id": "GRV101355",
-          "complaint_text": "Dear officer, Illegal encroachment aur jua Ward 12 mohalle mein khule aam chal raha hai, police mook drashak bani hai.",
-          "language": "en_hinglish",
-          "department": "Police & Law and Order",
-          "ward": "Ward 12",
-          "status": "Pending",
-          "upvotes": 0,
-          "similarity": 72.82,
-          "same_ward": false
-        },
-        {
-          "complaint_id": "GRV101471",
-          "complaint_text": "Illegal encroachment aur jua Ranchi mohalle mein khule aam chal raha hai, police mook drashak bani hai. Bahut pareshaan hain hum log.",
-          "language": "en_hinglish",
-          "department": "Police & Law and Order",
-          "ward": "Ward 07 - North",
-          "status": "Pending",
-          "upvotes": 0,
-          "similarity": 72.72,
-          "same_ward": false
-        },
-        {
-          "complaint_id": "GRV101472",
-          "complaint_text": "Namaste sir, Illegal encroachment aur jua Napier Town mohalle mein khule aam chal raha hai, police mook drashak bani hai. Please take urgent action.",
-          "language": "en_hinglish",
-          "department": "Police & Law and Order",
-          "ward": "Ward 07 - North",
-          "status": "Pending",
-          "upvotes": 0,
-          "similarity": 72.64,
-          "same_ward": false
+          "department": "Sanitation & Garbage",
+          "code": "DEPT-SANI",
+          "confidence": 65.41,
+          "score": 0.6541
         }
       ],
       "explainability": {
         "top_departments": [
           {
-            "department": "Police & Law and Order",
-            "score": 0.786
-          },
-          {
-            "department": "Sanitation & Garbage",
-            "score": 0.6766
+            "department": "Electricity",
+            "score": 0.7968
           },
           {
             "department": "Roads & Infrastructure",
-            "score": 0.663
+            "score": 0.7112
+          },
+          {
+            "department": "Sanitation & Garbage",
+            "score": 0.6541
           }
         ],
-        "matched_hazard": null,
+        "matched_hazard": {
+          "code": "ELEC-01",
+          "label": "રોડ પર જીવંત વીજ વાયર લટકી રહ્યો છે કરંટ લાગવાનો ગંભીર ભય છે",
+          "score": 0.8377
+        },
         "out_of_scope_reason": null
       },
-      "submitted": false,
-      "ticket_id": null,
-      "created_at": null,
+      "twins": [
+        {
+          "complaint_id": "GRV100288",
+          "complaint_text": "Respected Sir, Electricity wire loose latak rahi h Shastri Colony mein, accident ka khatra hai, turant thik karwaye.",
+          "language": "en_hinglish",
+          "department": "Electricity",
+          "ward": "Ward 15 - Station",
+          "status": "Pending",
+          "upvotes": 0,
+          "similarity": 80.98,
+          "same_ward": false
+        },
+        {
+          "complaint_id": "GRV100328",
+          "complaint_text": "Electricity wire loose latak rahi hai Varanasi mein, accident ka khatra hai, turant thik karwaye. Kripya jald samadhan karein.",
+          "language": "en_hinglish",
+          "department": "Electricity",
+          "ward": "Ward 21 - South",
+          "status": "Pending",
+          "upvotes": 0,
+          "similarity": 80.52,
+          "same_ward": false
+        },
+        {
+          "complaint_id": "GRV100341",
+          "complaint_text": "Dear officer, Electricity wire loose latak rahi hai Kotwali area mein, accident ka khatra hai, turant thik karwaye.",
+          "language": "en_hinglish",
+          "department": "Electricity",
+          "ward": "Ward 07 - North",
+          "status": "Pending",
+          "upvotes": 0,
+          "similarity": 80.5,
+          "same_ward": false
+        }
+      ],
       "used_demo_cache": false
     }
   },
   {
-    "query_id": "Q08",
-    "language": "Gujarati",
-    "script": "Gujarati",
+    "id": "Q10",
+    "language": "Kannada",
+    "script": "Kannada",
+    "query": "ರಸ್ತೆಯಲ್ಲಿ ವಿದ್ಯುತ್ ತಂತಿ ತುಂಡಾಗಿ ಬಿದ್ದಿದೆ, ಅಪಾಯವಿದೆ.",
+    "pincode": "560066",
+    "pin_lookup": {
+      "pincode": "560066",
+      "district": "Bengaluru Urban",
+      "state": "Karnataka",
+      "areas_count": 2
+    },
     "pair_group": null,
-    "expected_department": "Ration & Public Distribution System",
+    "expected_department": "Electricity",
+    "expected_severity": "CRITICAL",
     "expected_out_of_scope": false,
-    "input_text": "અમારા વિસ્તારમાં રેશન દુકાનમાંથી આ મહિનાનું અનાજ મળ્યું નથી અને દુકાન બંધ રહે છે",
     "response": {
-      "department": "Ration & Public Distribution System",
-      "department_code": "DEPT-PDS",
+      "department": "Electricity",
+      "department_code": "DEPT-ELEC",
       "is_out_of_scope": false,
       "rejection_reason": null,
-      "priority": "ROUTINE",
-      "hazard_score": 0.5407,
-      "personal_score": 0.5213,
-      "ward_duplicates": 0,
-      "national_duplicates": 2,
+      "priority": "CRITICAL",
+      "hazard_score": 0.8238,
+      "personal_score": 0.5926,
+      "sub_issue": {
+        "id": "ELEC-01",
+        "title": "Live Hanging or Exposed High-Voltage Wire",
+        "sla": "2 Hours (Immediate Dispatch)",
+        "confidence": 79.29
+      },
       "top_departments": [
         {
-          "department": "Ration & Public Distribution System",
-          "code": "DEPT-PDS",
-          "confidence": 80.64,
-          "score": 0.8064
+          "department": "Electricity",
+          "code": "DEPT-ELEC",
+          "confidence": 82.3,
+          "score": 0.823
         },
         {
-          "department": "Employment & Labour",
-          "code": "DEPT-LABR",
-          "confidence": 70.17,
-          "score": 0.7017
+          "department": "Roads & Infrastructure",
+          "code": "DEPT-ROAD",
+          "confidence": 76.36,
+          "score": 0.7636
         },
         {
-          "department": "Banking & Financial Services",
-          "code": "DEPT-BANK",
-          "confidence": 68.24,
-          "score": 0.6824
-        }
-      ],
-      "sub_issue": {
-        "id": "PDS-04",
-        "title": "Poor Quality & Adulterated Ration Grains",
-        "sla": "48 Hours",
-        "confidence": 71.99
-      },
-      "twins": [
-        {
-          "complaint_id": "GRV102067",
-          "complaint_text": "गरीब परिवारों को Ranchi राशन दुकान से चीनी और तेल कई महीनों से नहीं मिल रहा। Bahut pareshaan hain hum log.",
-          "language": "hi_mixed",
-          "department": "Ration & Public Distribution System",
-          "ward": "Ward 07 - North",
-          "status": "Pending",
-          "upvotes": 0,
-          "similarity": 79.29,
-          "same_ward": false
-        },
-        {
-          "complaint_id": "GRV102106",
-          "complaint_text": "महोदय, गरीब परिवारों को Indore राशन दुकान से चीनी और तेल कई महीनों से नहीं मिल रहा। Otherwise we will protest.",
-          "language": "hi_mixed",
-          "department": "Ration & Public Distribution System",
-          "ward": "Ward 04 - Central",
-          "status": "Pending",
-          "upvotes": 0,
-          "similarity": 78.54,
-          "same_ward": false
-        },
-        {
-          "complaint_id": "GRV102149",
-          "complaint_text": "गरीब परिवारों को Madan Mahal राशन दुकान से चीनी और तेल कई महीनों से नहीं मिल रहा। Bahut pareshaan hain hum log.",
-          "language": "hi_mixed",
-          "department": "Ration & Public Distribution System",
-          "ward": "Ward 15 - Station",
-          "status": "Pending",
-          "upvotes": 0,
-          "similarity": 77.44,
-          "same_ward": false
-        },
-        {
-          "complaint_id": "GRV102033",
-          "complaint_text": "महोदय, गरीब परिवारों को Shastri Colony राशन दुकान से चीनी और तेल कई महीनों से नहीं मिल रहा। Bahut pareshaan hain hum log.",
-          "language": "hi_mixed",
-          "department": "Ration & Public Distribution System",
-          "ward": "Ward 04 - Central",
-          "status": "Pending",
-          "upvotes": 0,
-          "similarity": 77.4,
-          "same_ward": false
-        },
-        {
-          "complaint_id": "GRV102044",
-          "complaint_text": "PDS shop Kanpur mein gehu aur chawal is mahine bilkul nahi mila, dealer bahana bana raha h. Otherwise we will protest.",
-          "language": "en_hinglish",
-          "department": "Ration & Public Distribution System",
-          "ward": "Ward 04 - Central",
-          "status": "Pending",
-          "upvotes": 0,
-          "similarity": 77.3,
-          "same_ward": false
+          "department": "Sanitation & Garbage",
+          "code": "DEPT-SANI",
+          "confidence": 68.55,
+          "score": 0.6855
         }
       ],
       "explainability": {
         "top_departments": [
           {
-            "department": "Ration & Public Distribution System",
-            "score": 0.8064
+            "department": "Electricity",
+            "score": 0.823
           },
           {
-            "department": "Employment & Labour",
-            "score": 0.7017
+            "department": "Roads & Infrastructure",
+            "score": 0.7636
           },
           {
-            "department": "Banking & Financial Services",
-            "score": 0.6824
+            "department": "Sanitation & Garbage",
+            "score": 0.6855
           }
         ],
-        "matched_hazard": null,
+        "matched_hazard": {
+          "code": "ELEC-01",
+          "label": "सड़क पर बिजली का नंगा तार लटक रहा है करंट लगने से जान का खतरा है",
+          "score": 0.8238
+        },
         "out_of_scope_reason": null
       },
-      "submitted": false,
-      "ticket_id": null,
-      "created_at": null,
+      "twins": [
+        {
+          "complaint_id": "GRV100341",
+          "complaint_text": "Dear officer, Electricity wire loose latak rahi hai Kotwali area mein, accident ka khatra hai, turant thik karwaye.",
+          "language": "en_hinglish",
+          "department": "Electricity",
+          "ward": "Ward 07 - North",
+          "status": "Pending",
+          "upvotes": 0,
+          "similarity": 83.94,
+          "same_ward": false
+        },
+        {
+          "complaint_id": "GRV100328",
+          "complaint_text": "Electricity wire loose latak rahi hai Varanasi mein, accident ka khatra hai, turant thik karwaye. Kripya jald samadhan karein.",
+          "language": "en_hinglish",
+          "department": "Electricity",
+          "ward": "Ward 21 - South",
+          "status": "Pending",
+          "upvotes": 0,
+          "similarity": 83.62,
+          "same_ward": false
+        },
+        {
+          "complaint_id": "GRV100362",
+          "complaint_text": "Sir/Madam, बिजली का खंभा टूट कर सड़क पर गिरा है Kotwali area में, दुर्घटना हो सकती है, कृपया जल्दी हटवाएं।",
+          "language": "hi_mixed",
+          "department": "Electricity",
+          "ward": "Ward 04 - Central",
+          "status": "Pending",
+          "upvotes": 0,
+          "similarity": 83.53,
+          "same_ward": false
+        }
+      ],
       "used_demo_cache": false
     }
   },
   {
-    "query_id": "Q09",
-    "language": "Banglish",
-    "script": "Latin",
+    "id": "Q11",
+    "language": "Malayalam",
+    "script": "Malayalam",
+    "query": "റോഡിൽ വൈദ്യുതി കമ്പി പൊട്ടി വീണുകിടക്കുന്നു, അപകടസാധ്യതയുണ്ട്.",
+    "pincode": "682024",
+    "pin_lookup": {
+      "pincode": "682024",
+      "district": "Ernakulam",
+      "state": "Kerala",
+      "areas_count": 2
+    },
     "pair_group": null,
-    "expected_department": "Sanitation & Garbage",
+    "expected_department": "Electricity",
+    "expected_severity": "CRITICAL",
     "expected_out_of_scope": false,
-    "input_text": "Para-r drain ta puro block hoye geche, brishti holei ghor-bari te nongra jol dhuke jacche",
+    "response": {
+      "department": "Electricity",
+      "department_code": "DEPT-ELEC",
+      "is_out_of_scope": false,
+      "rejection_reason": null,
+      "priority": "CRITICAL",
+      "hazard_score": 0.8266,
+      "personal_score": 0.5766,
+      "sub_issue": {
+        "id": "ELEC-04",
+        "title": "Non-Functional Streetlights & Dark Roads",
+        "sla": "48 Hours",
+        "confidence": 77.32
+      },
+      "top_departments": [
+        {
+          "department": "Electricity",
+          "code": "DEPT-ELEC",
+          "confidence": 82.14,
+          "score": 0.8214
+        },
+        {
+          "department": "Roads & Infrastructure",
+          "code": "DEPT-ROAD",
+          "confidence": 76.49,
+          "score": 0.7649
+        },
+        {
+          "department": "Sanitation & Garbage",
+          "code": "DEPT-SANI",
+          "confidence": 67.6,
+          "score": 0.676
+        }
+      ],
+      "explainability": {
+        "top_departments": [
+          {
+            "department": "Electricity",
+            "score": 0.8214
+          },
+          {
+            "department": "Roads & Infrastructure",
+            "score": 0.7649
+          },
+          {
+            "department": "Sanitation & Garbage",
+            "score": 0.676
+          }
+        ],
+        "matched_hazard": {
+          "code": "ELEC-04",
+          "label": "சாலையில் உயர் அழுத்த மின்சார கம்பி அறுந்து தொங்குகிறது உயிருக்கு ஆபத்து",
+          "score": 0.8266
+        },
+        "out_of_scope_reason": null
+      },
+      "twins": [
+        {
+          "complaint_id": "GRV100341",
+          "complaint_text": "Dear officer, Electricity wire loose latak rahi hai Kotwali area mein, accident ka khatra hai, turant thik karwaye.",
+          "language": "en_hinglish",
+          "department": "Electricity",
+          "ward": "Ward 07 - North",
+          "status": "Pending",
+          "upvotes": 0,
+          "similarity": 83.62,
+          "same_ward": false
+        },
+        {
+          "complaint_id": "GRV100221",
+          "complaint_text": "Respected Sir, Electricity wire loose latak rahi h Kanpur mein, accident ka khatra hai, turant thik karwaye.",
+          "language": "en_hinglish",
+          "department": "Electricity",
+          "ward": "Ward 15 - Station",
+          "status": "Pending",
+          "upvotes": 0,
+          "similarity": 83.44,
+          "same_ward": false
+        },
+        {
+          "complaint_id": "GRV100362",
+          "complaint_text": "Sir/Madam, बिजली का खंभा टूट कर सड़क पर गिरा है Kotwali area में, दुर्घटना हो सकती है, कृपया जल्दी हटवाएं।",
+          "language": "hi_mixed",
+          "department": "Electricity",
+          "ward": "Ward 04 - Central",
+          "status": "Pending",
+          "upvotes": 0,
+          "similarity": 82.87,
+          "same_ward": false
+        }
+      ],
+      "used_demo_cache": false
+    }
+  },
+  {
+    "id": "Q12",
+    "language": "Punjabi",
+    "script": "Gurmukhi",
+    "query": "ਪੀਣ ਵਾਲੇ ਪਾਣੀ ਵਿੱਚ ਗੰਦਾ ਨਾਲੇ ਦਾ ਪਾਣੀ ਮਿਲ ਕੇ ਆ ਰਿਹਾ ਹੈ।",
+    "pincode": "160017",
+    "pin_lookup": {
+      "pincode": "160017",
+      "district": "Chandigarh",
+      "state": "Chandigarh",
+      "areas_count": 1
+    },
+    "pair_group": null,
+    "expected_department": "Water Supply",
+    "expected_severity": "CRITICAL",
+    "expected_out_of_scope": false,
+    "response": {
+      "department": "Water Supply",
+      "department_code": "DEPT-WATR",
+      "is_out_of_scope": false,
+      "rejection_reason": null,
+      "priority": "CRITICAL",
+      "hazard_score": 0.795,
+      "personal_score": 0.4981,
+      "sub_issue": {
+        "id": "WATR-01",
+        "title": "Contaminated or Foul-Smelling Drinking Water",
+        "sla": "6 Hours (Health Hazard)",
+        "confidence": 80.63
+      },
+      "top_departments": [
+        {
+          "department": "Water Supply",
+          "code": "DEPT-WATR",
+          "confidence": 78.9,
+          "score": 0.789
+        },
+        {
+          "department": "Sanitation & Garbage",
+          "code": "DEPT-SANI",
+          "confidence": 73.41,
+          "score": 0.7341
+        },
+        {
+          "department": "Roads & Infrastructure",
+          "code": "DEPT-ROAD",
+          "confidence": 65.3,
+          "score": 0.653
+        }
+      ],
+      "explainability": {
+        "top_departments": [
+          {
+            "department": "Water Supply",
+            "score": 0.789
+          },
+          {
+            "department": "Sanitation & Garbage",
+            "score": 0.7341
+          },
+          {
+            "department": "Roads & Infrastructure",
+            "score": 0.653
+          }
+        ],
+        "matched_hazard": {
+          "code": "WATR-01",
+          "label": "নর্দমার নোংরা জল পানীয় জলের সাথে মিশে যাচ্ছে মানুষ অসুস্থ হয়ে পড়ছে",
+          "score": 0.795
+        },
+        "out_of_scope_reason": null
+      },
+      "twins": [
+        {
+          "complaint_id": "JV-20261216-0004",
+          "complaint_text": "मुंबई दादर पश्चिमेला नळाला गेल्या ५ दिवसांपासून गढूळ आणि दुर्गंधीयुक्त सीवरमिश्रित पिण्याचे पाणी येत आहे.",
+          "language": "mr",
+          "department": "Water Supply",
+          "ward": "Mumbai, Maharashtra",
+          "status": "Resolved",
+          "upvotes": 0,
+          "similarity": 82.17,
+          "same_ward": false
+        },
+        {
+          "complaint_id": "JV-20261216-0008",
+          "complaint_text": "Pune Kothrud area mein pichle 4 din se tap mein ganda sewage mixed drinking water aa raha hai, log bimar pad rahe hain.",
+          "language": "hinglish",
+          "department": "Water Supply",
+          "ward": "Pune, Maharashtra",
+          "status": "Resolved",
+          "upvotes": 0,
+          "similarity": 81.3,
+          "same_ward": false
+        },
+        {
+          "complaint_id": "GRV100053",
+          "complaint_text": "Dear officer, पानी की टंकी Model Town में गंदा पानी आ रहा है, बीमारी फैलने का डर है।",
+          "language": "hi_mixed",
+          "department": "Water Supply",
+          "ward": "Ward 07 - North",
+          "status": "Pending",
+          "upvotes": 0,
+          "similarity": 79.4,
+          "same_ward": false
+        }
+      ],
+      "used_demo_cache": false
+    }
+  },
+  {
+    "id": "Q13",
+    "language": "Odia",
+    "script": "Odia",
+    "query": "ପିଇବା ପାଣିରେ ଦୁର୍ଗନ୍ଧ ଓ ମଇଳା ଆସୁଛି, ଲୋକେ ରୋଗରେ ପଡୁଛନ୍ତି।",
+    "pincode": "751001",
+    "pin_lookup": {
+      "pincode": "751001",
+      "district": "Khordha",
+      "state": "Odisha",
+      "areas_count": 4
+    },
+    "pair_group": null,
+    "expected_department": "Water Supply",
+    "expected_severity": "CRITICAL",
+    "expected_out_of_scope": false,
     "response": {
       "department": "Sanitation & Garbage",
       "department_code": "DEPT-SANI",
       "is_out_of_scope": false,
       "rejection_reason": null,
-      "priority": "HIGH",
-      "hazard_score": 0.6817,
-      "personal_score": 0.5498,
-      "ward_duplicates": 0,
-      "national_duplicates": 1,
+      "priority": "CRITICAL",
+      "hazard_score": 0.8063,
+      "personal_score": 0.5061,
+      "sub_issue": {
+        "id": "SANI-04",
+        "title": "Blocked & Unhygienic Public Toilet",
+        "sla": "24 Hours",
+        "confidence": 76.83
+      },
       "top_departments": [
         {
           "department": "Sanitation & Garbage",
           "code": "DEPT-SANI",
-          "confidence": 79.92,
-          "score": 0.7992
+          "confidence": 77.61,
+          "score": 0.7761
         },
         {
           "department": "Water Supply",
           "code": "DEPT-WATR",
-          "confidence": 78.99,
-          "score": 0.7899
+          "confidence": 74.92,
+          "score": 0.7492
+        },
+        {
+          "department": "Healthcare & Hospitals",
+          "code": "DEPT-HLTH",
+          "confidence": 68.94,
+          "score": 0.6894
+        }
+      ],
+      "explainability": {
+        "top_departments": [
+          {
+            "department": "Sanitation & Garbage",
+            "score": 0.7761
+          },
+          {
+            "department": "Water Supply",
+            "score": 0.7492
+          },
+          {
+            "department": "Healthcare & Hospitals",
+            "score": 0.6894
+          }
+        ],
+        "matched_hazard": {
+          "code": "SANI-04",
+          "label": "নর্দমার নোংরা জল পানীয় জলের সাথে মিশে যাচ্ছে মানুষ অসুস্থ হয়ে পড়ছে",
+          "score": 0.8063
+        },
+        "out_of_scope_reason": null
+      },
+      "twins": [
+        {
+          "complaint_id": "GRV100053",
+          "complaint_text": "Dear officer, पानी की टंकी Model Town में गंदा पानी आ रहा है, बीमारी फैलने का डर है।",
+          "language": "hi_mixed",
+          "department": "Water Supply",
+          "ward": "Ward 07 - North",
+          "status": "Pending",
+          "upvotes": 0,
+          "similarity": 83.29,
+          "same_ward": false
+        },
+        {
+          "complaint_id": "JV-20261216-0008",
+          "complaint_text": "Pune Kothrud area mein pichle 4 din se tap mein ganda sewage mixed drinking water aa raha hai, log bimar pad rahe hain.",
+          "language": "hinglish",
+          "department": "Water Supply",
+          "ward": "Pune, Maharashtra",
+          "status": "Resolved",
+          "upvotes": 0,
+          "similarity": 81.8,
+          "same_ward": false
+        },
+        {
+          "complaint_id": "GRV100059",
+          "complaint_text": "Dear officer, पानी की टंकी Kotwali area में गंदा पानी आ रहा है, बीमारी फैलने का डर है। Thank you.",
+          "language": "hi_mixed",
+          "department": "Water Supply",
+          "ward": "Ward 12 - Market",
+          "status": "Pending",
+          "upvotes": 0,
+          "similarity": 80.76,
+          "same_ward": false
+        }
+      ],
+      "used_demo_cache": false
+    }
+  },
+  {
+    "id": "Q14",
+    "language": "Urdu",
+    "script": "Perso-Arabic",
+    "query": "پینے کے پانی میں گندا پانی شامل ہو کر آ رہا ہے، فوری کارروائی کریں۔",
+    "pincode": "190001",
+    "pin_lookup": {
+      "pincode": "190001",
+      "district": "Srinagar",
+      "state": "Jammu & Kashmir",
+      "areas_count": 6
+    },
+    "pair_group": null,
+    "expected_department": "Water Supply",
+    "expected_severity": "CRITICAL",
+    "expected_out_of_scope": false,
+    "response": {
+      "department": "Water Supply",
+      "department_code": "DEPT-WATR",
+      "is_out_of_scope": false,
+      "rejection_reason": null,
+      "priority": "CRITICAL",
+      "hazard_score": 0.7515,
+      "personal_score": 0.4972,
+      "sub_issue": {
+        "id": "WATR-01",
+        "title": "Contaminated or Foul-Smelling Drinking Water",
+        "sla": "6 Hours (Health Hazard)",
+        "confidence": 76.37
+      },
+      "top_departments": [
+        {
+          "department": "Water Supply",
+          "code": "DEPT-WATR",
+          "confidence": 80.37,
+          "score": 0.8037
+        },
+        {
+          "department": "Sanitation & Garbage",
+          "code": "DEPT-SANI",
+          "confidence": 73.53,
+          "score": 0.7353
         },
         {
           "department": "Roads & Infrastructure",
           "code": "DEPT-ROAD",
-          "confidence": 77.92,
-          "score": 0.7792
+          "confidence": 67.01,
+          "score": 0.6701
         }
       ],
-      "sub_issue": {
-        "id": "SANI-02",
-        "title": "Choked Sewer Line & Sewage Overflow",
-        "sla": "12 Hours",
-        "confidence": 75.94
+      "explainability": {
+        "top_departments": [
+          {
+            "department": "Water Supply",
+            "score": 0.8037
+          },
+          {
+            "department": "Sanitation & Garbage",
+            "score": 0.7353
+          },
+          {
+            "department": "Roads & Infrastructure",
+            "score": 0.6701
+          }
+        ],
+        "matched_hazard": {
+          "code": "WATR-01",
+          "label": "নর্দমার নোংরা জল পানীয় জলের সাথে মিশে যাচ্ছে মানুষ অসুস্থ হয়ে পড়ছে",
+          "score": 0.7515
+        },
+        "out_of_scope_reason": null
       },
       "twins": [
+        {
+          "complaint_id": "GRV100004",
+          "complaint_text": "Respected Sir, पानी की टंकी Madan Mahal में गंदा पानी आ रहा है, बीमारी फैलने का डर है। कृपया जल्द कार्रवाई करें।",
+          "language": "hi_mixed",
+          "department": "Water Supply",
+          "ward": "Ward 21 - South",
+          "status": "Pending",
+          "upvotes": 0,
+          "similarity": 81.68,
+          "same_ward": false
+        },
+        {
+          "complaint_id": "GRV100169",
+          "complaint_text": "पानी की टंकी Jabalpur में गंदा पानी आ रहा है, बीमारी फैलने का डर है। Please take urgent action.",
+          "language": "hi_mixed",
+          "department": "Water Supply",
+          "ward": "Ward 07 - North",
+          "status": "Pending",
+          "upvotes": 0,
+          "similarity": 81.09,
+          "same_ward": false
+        },
+        {
+          "complaint_id": "GRV100037",
+          "complaint_text": "महोदय, टंकी का पानी Gwalior में सीवर के पानी से मिल गया है, तुरंत जांच करवाएं। Please take urgent action.",
+          "language": "hi_mixed",
+          "department": "Water Supply",
+          "ward": "Ward 15 - Station",
+          "status": "Pending",
+          "upvotes": 0,
+          "similarity": 80.59,
+          "same_ward": false
+        }
+      ],
+      "used_demo_cache": false
+    }
+  },
+  {
+    "id": "Q15",
+    "language": "Assamese",
+    "script": "Assamese / Bengali",
+    "query": "গুৱাহাটী পল্টন বজাৰত ডাঙৰ নৰ্দমা বন্ধ হৈ ৰাস্তাত লেতেৰা পানী ভৰি পৰিছে",
+    "pincode": "781008",
+    "pin_lookup": {
+      "pincode": "781008",
+      "district": "Kamrup Metro",
+      "state": "Assam",
+      "areas_count": 2
+    },
+    "pair_group": null,
+    "expected_department": "Sanitation & Garbage",
+    "expected_severity": "HIGH",
+    "expected_out_of_scope": false,
+    "response": {
+      "department": "Water Supply",
+      "department_code": "DEPT-WATR",
+      "is_out_of_scope": false,
+      "rejection_reason": null,
+      "priority": "HIGH",
+      "hazard_score": 0.6869,
+      "personal_score": 0.4883,
+      "sub_issue": {
+        "id": "WATR-02",
+        "title": "Main Water Pipeline Burst & Heavy Leakage",
+        "sla": "6 Hours",
+        "confidence": 73.36
+      },
+      "top_departments": [
+        {
+          "department": "Water Supply",
+          "code": "DEPT-WATR",
+          "confidence": 77.63,
+          "score": 0.7763
+        },
+        {
+          "department": "Sanitation & Garbage",
+          "code": "DEPT-SANI",
+          "confidence": 77.61,
+          "score": 0.7761
+        },
+        {
+          "department": "Roads & Infrastructure",
+          "code": "DEPT-ROAD",
+          "confidence": 75.97,
+          "score": 0.7597
+        }
+      ],
+      "explainability": {
+        "top_departments": [
+          {
+            "department": "Water Supply",
+            "score": 0.7763
+          },
+          {
+            "department": "Sanitation & Garbage",
+            "score": 0.7761
+          },
+          {
+            "department": "Roads & Infrastructure",
+            "score": 0.7597
+          }
+        ],
+        "matched_hazard": null,
+        "out_of_scope_reason": null
+      },
+      "twins": [
+        {
+          "complaint_id": "JV-20261216-0012",
+          "complaint_text": "গুৱাহাটী পল্টন বজাৰত ডাঙৰ নৰ্দমা বন্ধ হৈ ৰাস্তাত লেতেৰা পানী জমা হৈছে।",
+          "language": "as",
+          "department": "Sanitation & Garbage",
+          "ward": "Guwahati, Assam",
+          "status": "Open",
+          "upvotes": 0,
+          "similarity": 93.27,
+          "same_ward": false
+        },
         {
           "complaint_id": "GRV100609",
           "complaint_text": "Respected Sir, Sewage line Varanasi mein block ho gayi h, ghar ke andar gandi nali ka kachra bhar raha hai.",
@@ -1064,18 +1615,7 @@
           "ward": "Ward 04 - Central",
           "status": "Pending",
           "upvotes": 0,
-          "similarity": 78.69,
-          "same_ward": false
-        },
-        {
-          "complaint_id": "GRV100626",
-          "complaint_text": "Sewage line Indore mein block ho gayi hai, ghar ke andar gandi nali ka kachra bhar raha hai. Sadar naman.",
-          "language": "en_hinglish",
-          "department": "Sanitation & Garbage",
-          "ward": "Ward 21 - South",
-          "status": "Pending",
-          "upvotes": 0,
-          "similarity": 77.37,
+          "similarity": 78.13,
           "same_ward": false
         },
         {
@@ -1086,443 +1626,135 @@
           "ward": "Ward 21 - South",
           "status": "Pending",
           "upvotes": 0,
-          "similarity": 76.93,
-          "same_ward": false
-        },
-        {
-          "complaint_id": "GRV100009",
-          "complaint_text": "Municipal water connection Indore mein kaat diya gaya bina notice diye, paani ke bina pareshani ho rahi h. Kripya jald samadhan karein.",
-          "language": "en_hinglish",
-          "department": "Water Supply",
-          "ward": "Ward 07 - North",
-          "status": "Pending",
-          "upvotes": 0,
-          "similarity": 76.92,
-          "same_ward": false
-        },
-        {
-          "complaint_id": "GRV100694",
-          "complaint_text": "Respected Sir, नाली Kotwali area में जाम पड़ी है 2 hafte से, सफाई विभाग को कई बार बताया लेकिन कोई कार्रवाई नहीं हुई। Kripya jald samadhan karein.",
-          "language": "hi_mixed",
-          "department": "Sanitation & Garbage",
-          "ward": "Ward 12 - Market",
-          "status": "Pending",
-          "upvotes": 0,
-          "similarity": 76.55,
+          "similarity": 77.11,
           "same_ward": false
         }
       ],
-      "explainability": {
-        "top_departments": [
-          {
-            "department": "Sanitation & Garbage",
-            "score": 0.7992
-          },
-          {
-            "department": "Water Supply",
-            "score": 0.7899
-          },
-          {
-            "department": "Roads & Infrastructure",
-            "score": 0.7792
-          }
-        ],
-        "matched_hazard": null,
-        "out_of_scope_reason": null
-      },
-      "submitted": false,
-      "ticket_id": null,
-      "created_at": null,
       "used_demo_cache": false
     }
   },
   {
-    "query_id": "Q10",
-    "language": "English",
-    "script": "Latin",
-    "pair_group": null,
-    "expected_department": "Healthcare & Hospitals",
-    "expected_out_of_scope": false,
-    "input_text": "Government primary health centre has no rabies vaccine stock and emergency duty doctors are absent",
-    "response": {
-      "department": "Healthcare & Hospitals",
-      "department_code": "DEPT-HLTH",
-      "is_out_of_scope": false,
-      "rejection_reason": null,
-      "priority": "CRITICAL",
-      "hazard_score": 0.733,
-      "personal_score": 0.4815,
-      "ward_duplicates": 0,
-      "national_duplicates": 1,
-      "top_departments": [
-        {
-          "department": "Healthcare & Hospitals",
-          "code": "DEPT-HLTH",
-          "confidence": 76.95,
-          "score": 0.7695
-        },
-        {
-          "department": "Sanitation & Garbage",
-          "code": "DEPT-SANI",
-          "confidence": 62.95,
-          "score": 0.6295
-        },
-        {
-          "department": "Employment & Labour",
-          "code": "DEPT-LABR",
-          "confidence": 61.1,
-          "score": 0.611
-        }
-      ],
-      "sub_issue": {
-        "id": "HLTH-01",
-        "title": "Absence of Doctors & Emergency Negligence",
-        "sla": "2 Hours (Critical)",
-        "confidence": 80.38
-      },
-      "twins": [
-        {
-          "complaint_id": "JV-20261216-0007",
-          "complaint_text": "హైదరాబాద్ అమీర్‌పేట ప్రభుత్వ ఆసుపత్రిలో ఎమర్జెన్సీ వార్డులో డాక్టర్ అందుబాటులో లేరు, రోగులకు చికిత్స అందడం లేదు.",
-          "language": "te",
-          "department": "Healthcare & Hospitals",
-          "ward": "Hyderabad, Telangana",
-          "status": "Pending",
-          "upvotes": 0,
-          "similarity": 79.63,
-          "same_ward": false
-        },
-        {
-          "complaint_id": "GRV101664",
-          "complaint_text": "Primary health center Raipur mein staff hi nahi hai one week se, gaon walo ko door jana padta hai ilaj ke liye.",
-          "language": "en_hinglish",
-          "department": "Healthcare & Hospitals",
-          "ward": "Ward 04 - Central",
-          "status": "Pending",
-          "upvotes": 0,
-          "similarity": 77.76,
-          "same_ward": false
-        },
-        {
-          "complaint_id": "GRV101601",
-          "complaint_text": "Dear officer, Primary health center Raipur mein staff hi nahi hai 5 din se, gaon walo ko door jana padta hai ilaj ke liye.",
-          "language": "en_hinglish",
-          "department": "Healthcare & Hospitals",
-          "ward": "Ward 07 - North",
-          "status": "Pending",
-          "upvotes": 0,
-          "similarity": 77.54,
-          "same_ward": false
-        },
-        {
-          "complaint_id": "GRV101635",
-          "complaint_text": "Respected Sir, Primary health center Civil Lines mein staff hi nahi hai two weeks se, gaon walo ko door jana padta hai ilaj ke liye. Kripya jald samadhan karein.",
-          "language": "en_hinglish",
-          "department": "Healthcare & Hospitals",
-          "ward": "Ward 21 - South",
-          "status": "Pending",
-          "upvotes": 0,
-          "similarity": 76.58,
-          "same_ward": false
-        },
-        {
-          "complaint_id": "GRV101698",
-          "complaint_text": "Namaste sir, Primary health center Jaipur mein staff hi nahi hai two weeks se, gaon walo ko door jana padta hai ilaj ke liye. कृपया जल्द कार्रवाई करें।",
-          "language": "hi_mixed",
-          "department": "Healthcare & Hospitals",
-          "ward": "Ward 15 - Station",
-          "status": "Pending",
-          "upvotes": 0,
-          "similarity": 76.36,
-          "same_ward": false
-        }
-      ],
-      "explainability": {
-        "top_departments": [
-          {
-            "department": "Healthcare & Hospitals",
-            "score": 0.7695
-          },
-          {
-            "department": "Sanitation & Garbage",
-            "score": 0.6295
-          },
-          {
-            "department": "Employment & Labour",
-            "score": 0.611
-          }
-        ],
-        "matched_hazard": {
-          "code": "HLTH-01",
-          "label": "Hospital emergency ward has no doctor critical patient life in danger",
-          "score": 0.733
-        },
-        "out_of_scope_reason": null
-      },
-      "submitted": false,
-      "ticket_id": null,
-      "created_at": null,
-      "used_demo_cache": false
-    }
-  },
-  {
-    "query_id": "Q11",
-    "language": "Hindi",
-    "script": "Devanagari",
-    "pair_group": null,
-    "expected_department": "Education & Schools",
-    "expected_out_of_scope": false,
-    "input_text": "सरकारी प्राथमिक स्कूल में पिछले एक महीने से शिक्षक नहीं आ रहे हैं और पढ़ाई पूरी तरह ठप है",
-    "response": {
-      "department": "Education & Schools",
-      "department_code": "DEPT-EDUC",
-      "is_out_of_scope": false,
-      "rejection_reason": null,
-      "priority": "ROUTINE",
-      "hazard_score": 0.5233,
-      "personal_score": 0.4844,
-      "ward_duplicates": 0,
-      "national_duplicates": 20,
-      "top_departments": [
-        {
-          "department": "Education & Schools",
-          "code": "DEPT-EDUC",
-          "confidence": 80.49,
-          "score": 0.8049
-        },
-        {
-          "department": "Employment & Labour",
-          "code": "DEPT-LABR",
-          "confidence": 64.02,
-          "score": 0.6402
-        },
-        {
-          "department": "Municipal Certificates",
-          "code": "DEPT-CERT",
-          "confidence": 61.93,
-          "score": 0.6193
-        }
-      ],
-      "sub_issue": {
-        "id": "EDUC-01",
-        "title": "Teacher Shortage & Irregular Classes",
-        "sla": "7 Days",
-        "confidence": 81.79
-      },
-      "twins": [
-        {
-          "complaint_id": "GRV101831",
-          "complaint_text": "महोदय, Sarkari school Nagpur mein a month se teacher nahi aa raha hai, padhai band hai.",
-          "language": "hi_mixed",
-          "department": "Education & Schools",
-          "ward": "Ward 15 - Station",
-          "status": "Pending",
-          "upvotes": 0,
-          "similarity": 83.47,
-          "same_ward": false
-        },
-        {
-          "complaint_id": "GRV101790",
-          "complaint_text": "Sarkari school Madan Mahal mein a month se teacher nhi aa raha h, padhai band hai. Kripya jald samadhan karein.",
-          "language": "en_hinglish",
-          "department": "Education & Schools",
-          "ward": "Ward 12 - Market",
-          "status": "Pending",
-          "upvotes": 0,
-          "similarity": 82.58,
-          "same_ward": false
-        },
-        {
-          "complaint_id": "GRV101781",
-          "complaint_text": "Sarkari school Indore mein 1 mahine se teacher nhi aa raha hai, padhai band hai. कृपया जल्द कार्रवाई करें।",
-          "language": "hi_mixed",
-          "department": "Education & Schools",
-          "ward": "Ward 21 - South",
-          "status": "Pending",
-          "upvotes": 0,
-          "similarity": 82.09,
-          "same_ward": false
-        },
-        {
-          "complaint_id": "GRV101957",
-          "complaint_text": "Sarkari school Shastri Colony mein two weeks se teacher nahi aa raha hai, padhai band hai. Please take urgent action.",
-          "language": "en_hinglish",
-          "department": "Education & Schools",
-          "ward": "Ward 04 - Central",
-          "status": "Pending",
-          "upvotes": 0,
-          "similarity": 81.91,
-          "same_ward": false
-        },
-        {
-          "complaint_id": "GRV101769",
-          "complaint_text": "Sarkari school Adhartal mein 1 mahine se teacher nhi aa raha hai, padhai band hai. Kripya jald samadhan karein.",
-          "language": "en_hinglish",
-          "department": "Education & Schools",
-          "ward": "Ward 15 - Station",
-          "status": "Pending",
-          "upvotes": 0,
-          "similarity": 81.54,
-          "same_ward": false
-        }
-      ],
-      "explainability": {
-        "top_departments": [
-          {
-            "department": "Education & Schools",
-            "score": 0.8049
-          },
-          {
-            "department": "Employment & Labour",
-            "score": 0.6402
-          },
-          {
-            "department": "Municipal Certificates",
-            "score": 0.6193
-          }
-        ],
-        "matched_hazard": null,
-        "out_of_scope_reason": null
-      },
-      "submitted": false,
-      "ticket_id": null,
-      "created_at": null,
-      "used_demo_cache": false
-    }
-  },
-  {
-    "query_id": "Q12",
-    "language": "Bengali",
-    "script": "Bengali",
+    "id": "Q16",
+    "language": "Banglish",
+    "script": "Latin (Code-Mixed)",
+    "query": "Ward 12 er rasta bhenge geche ar divider toota, accident hochhe.",
+    "pincode": "700001",
+    "pin_lookup": {
+      "pincode": "700001",
+      "district": "Kolkata",
+      "state": "West Bengal",
+      "areas_count": 13
+    },
     "pair_group": null,
     "expected_department": "Roads & Infrastructure",
+    "expected_severity": "HIGH",
     "expected_out_of_scope": false,
-    "input_text": "পাড়ার সরকারি রাস্তায় বিরাট গর্ত হয়ে জল জমে আছে, স্কুলের বাচ্চারা প্রতিদিন পড়ে যাচ্ছে",
     "response": {
       "department": "Roads & Infrastructure",
       "department_code": "DEPT-ROAD",
       "is_out_of_scope": false,
       "rejection_reason": null,
       "priority": "HIGH",
-      "hazard_score": 0.6529,
-      "personal_score": 0.4354,
-      "ward_duplicates": 0,
-      "national_duplicates": 1,
+      "hazard_score": 0.6805,
+      "personal_score": 0.5065,
+      "sub_issue": {
+        "id": "ROAD-02",
+        "title": "Broken Road Divider & Missing Barricades",
+        "sla": "24 Hours",
+        "confidence": 72.63
+      },
       "top_departments": [
         {
           "department": "Roads & Infrastructure",
           "code": "DEPT-ROAD",
-          "confidence": 73.52,
-          "score": 0.7352
+          "confidence": 81.65,
+          "score": 0.8165
         },
         {
-          "department": "Education & Schools",
-          "code": "DEPT-EDUC",
-          "confidence": 71.65,
-          "score": 0.7165
+          "department": "Electricity",
+          "code": "DEPT-ELEC",
+          "confidence": 71.01,
+          "score": 0.7101
         },
         {
-          "department": "Water Supply",
-          "code": "DEPT-WATR",
-          "confidence": 69.55,
-          "score": 0.6955
-        }
-      ],
-      "sub_issue": {
-        "id": "ROAD-04",
-        "title": "Severe Waterlogging & Blocked Storm Drain",
-        "sla": "12 Hours",
-        "confidence": 69.89
-      },
-      "twins": [
-        {
-          "complaint_id": "JV-20261216-0016",
-          "complaint_text": "ଭୁବନେଶ୍ୱର ସରକାରୀ ସ୍କୁଲରେ ଛାତରୁ ପାଣି ଗଳୁଛି ଏବଂ ଶୌଚାଳୟ ଭଙ୍ଗା ଅଛି, ଛାତ୍ରଛାତ୍ରୀ ଅସୁବିଧାରେ ଅଛନ୍ତି।",
-          "language": "or",
-          "department": "Education & Schools",
-          "ward": "Bhubaneswar, Odisha",
-          "status": "Pending",
-          "upvotes": 0,
-          "similarity": 80.16,
-          "same_ward": false
-        },
-        {
-          "complaint_id": "GRV101924",
-          "complaint_text": "स्कूल Varanasi में शौचालय की स्थिति बहुत खराब है, बच्चियां स्कूल आने से कतरा रही हैं।",
-          "language": "hi_mixed",
-          "department": "Education & Schools",
-          "ward": "Ward 15 - Station",
-          "status": "Pending",
-          "upvotes": 0,
-          "similarity": 74.06,
-          "same_ward": false
-        },
-        {
-          "complaint_id": "GRV101907",
-          "complaint_text": "स्कूल Bhopal में शौचालय की स्थिति बहुत खराब है, बच्चियां स्कूल आने से कतरा रही हैं।",
-          "language": "hi_mixed",
-          "department": "Education & Schools",
-          "ward": "Ward 07 - North",
-          "status": "Pending",
-          "upvotes": 0,
-          "similarity": 73.4,
-          "same_ward": false
-        },
-        {
-          "complaint_id": "GRV101899",
-          "complaint_text": "स्कूल Varanasi में शौचालय की स्थिति बहुत खराब है, बच्चियां स्कूल आने से कतरा रही हैं। Kripya jald samadhan karein.",
-          "language": "hi_mixed",
-          "department": "Education & Schools",
-          "ward": "Ward 21 - South",
-          "status": "Pending",
-          "upvotes": 0,
-          "similarity": 73.37,
-          "same_ward": false
-        },
-        {
-          "complaint_id": "GRV101949",
-          "complaint_text": "स्कूल Kanpur में शौचालय की स्थिति बहुत खराब है, बच्चियां स्कूल आने से कतरा रही हैं।",
-          "language": "hi_mixed",
-          "department": "Education & Schools",
-          "ward": "Ward 12 - Market",
-          "status": "Pending",
-          "upvotes": 0,
-          "similarity": 73.12,
-          "same_ward": false
+          "department": "Police & Law and Order",
+          "code": "DEPT-POLC",
+          "confidence": 69.96,
+          "score": 0.6996
         }
       ],
       "explainability": {
         "top_departments": [
           {
             "department": "Roads & Infrastructure",
-            "score": 0.7352
+            "score": 0.8165
           },
           {
-            "department": "Education & Schools",
-            "score": 0.7165
+            "department": "Electricity",
+            "score": 0.7101
           },
           {
-            "department": "Water Supply",
-            "score": 0.6955
+            "department": "Police & Law and Order",
+            "score": 0.6996
           }
         ],
         "matched_hazard": null,
         "out_of_scope_reason": null
       },
-      "submitted": false,
-      "ticket_id": null,
-      "created_at": null,
+      "twins": [
+        {
+          "complaint_id": "GRV_22L_004",
+          "complaint_text": "వార్డ్ 12 మార్కెట్ దగ్గర రోడ్డు డివైడర్ విరిగి పెద్ద గుంత పడింది, రోజు ప్రమాదాలు జరుగుతున్నాయి.",
+          "language": "te",
+          "department": "Roads & Infrastructure",
+          "ward": "Ward 12",
+          "status": "Pending",
+          "upvotes": 0,
+          "similarity": 85.19,
+          "same_ward": false
+        },
+        {
+          "complaint_id": "GRV_22L_016",
+          "complaint_text": "वार्ड १२ बजार नजिकै सडकको डिभाइडर भाँचिएको छ र ठूलो खाल्डो छ, दिनहुँ दुर्घटना भइरहेको छ।",
+          "language": "ne",
+          "department": "Roads & Infrastructure",
+          "ward": "Ward 12",
+          "status": "Pending",
+          "upvotes": 0,
+          "similarity": 85.02,
+          "same_ward": false
+        },
+        {
+          "complaint_id": "GRV_22L_010",
+          "complaint_text": "ୱାର୍ଡ ୧୨ ବଜାର ନିକଟରେ ରାସ୍ତା ଡିଭାଇଡର ଭାଙ୍ଗି ବଡ଼ ଗାତ ହୋଇଛି, ପ୍ରତିଦିନ ଦୁର୍ଘଟଣା ଘଟୁଛି।",
+          "language": "or",
+          "department": "Roads & Infrastructure",
+          "ward": "Ward 12",
+          "status": "Pending",
+          "upvotes": 0,
+          "similarity": 84.58,
+          "same_ward": false
+        }
+      ],
       "used_demo_cache": false
     }
   },
   {
-    "query_id": "Q13",
+    "id": "Q17",
     "language": "English",
     "script": "Latin",
+    "query": "My phone screen broke and my girlfriend is angry with me today",
+    "pincode": "400001",
+    "pin_lookup": {
+      "pincode": "400001",
+      "district": "Mumbai",
+      "state": "Maharashtra",
+      "areas_count": 6
+    },
     "pair_group": null,
-    "expected_department": "General Helpdesk (Manual Triage)",
+    "expected_department": null,
+    "expected_severity": null,
     "expected_out_of_scope": true,
-    "input_text": "My phone screen broke and my girlfriend is angry with me today",
     "response": {
       "department": "General Helpdesk (Manual Triage)",
       "department_code": "DEPT-TRIAGE",
@@ -1531,8 +1763,7 @@
       "priority": "ROUTINE",
       "hazard_score": 0.5222,
       "personal_score": 0.7557,
-      "ward_duplicates": 0,
-      "national_duplicates": 0,
+      "sub_issue": null,
       "top_departments": [
         {
           "department": "Police & Law and Order",
@@ -1553,7 +1784,24 @@
           "score": 0.6033
         }
       ],
-      "sub_issue": null,
+      "explainability": {
+        "top_departments": [
+          {
+            "department": "Police & Law and Order",
+            "score": 0.6269
+          },
+          {
+            "department": "Electricity",
+            "score": 0.6262
+          },
+          {
+            "department": "Roads & Infrastructure",
+            "score": 0.6033
+          }
+        ],
+        "matched_hazard": null,
+        "out_of_scope_reason": "Non-Civic Query 75.6% vs. Top Department 62.7% (Civic Threshold 62.0%)."
+      },
       "twins": [
         {
           "complaint_id": "GRV100264",
@@ -1587,62 +1835,22 @@
           "upvotes": 0,
           "similarity": 60.57,
           "same_ward": false
-        },
-        {
-          "complaint_id": "GRV100351",
-          "complaint_text": "Dear officer, High voltage ki wajah se Napier Town mein kai gharo ke appliance jal gaye, compensation chahiye. Bahut pareshaan hain hum log.",
-          "language": "en_hinglish",
-          "department": "Electricity",
-          "ward": "Ward 07 - North",
-          "status": "Pending",
-          "upvotes": 0,
-          "similarity": 60.18,
-          "same_ward": false
-        },
-        {
-          "complaint_id": "GRV101263",
-          "complaint_text": "मेरी जमीन का सीमांकन Shastri Colony में गलत हो गया है, पड़ोसी ने कब्जा कर लिया है। Otherwise we will protest.",
-          "language": "hi_mixed",
-          "department": "Land Records & Revenue",
-          "ward": "Ward 04 - Central",
-          "status": "Pending",
-          "upvotes": 0,
-          "similarity": 60.15,
-          "same_ward": false
         }
       ],
-      "explainability": {
-        "top_departments": [
-          {
-            "department": "Police & Law and Order",
-            "score": 0.6269
-          },
-          {
-            "department": "Electricity",
-            "score": 0.6262
-          },
-          {
-            "department": "Roads & Infrastructure",
-            "score": 0.6033
-          }
-        ],
-        "matched_hazard": null,
-        "out_of_scope_reason": "Non-Civic Query 75.6% vs. Top Department 62.7% (Civic Threshold 62.0%)."
-      },
-      "submitted": false,
-      "ticket_id": null,
-      "created_at": null,
       "used_demo_cache": false
     }
   },
   {
-    "query_id": "Q14",
+    "id": "Q18",
     "language": "Hinglish",
-    "script": "Latin",
+    "script": "Latin (Code-Mixed)",
+    "query": "India won the cricket match yesterday aur aaj raat ke dinner me biryani banaye kya",
+    "pincode": null,
+    "pin_lookup": null,
     "pair_group": null,
-    "expected_department": "General Helpdesk (Manual Triage)",
+    "expected_department": null,
+    "expected_severity": null,
     "expected_out_of_scope": true,
-    "input_text": "India won the cricket match yesterday aur aaj raat ke dinner me biryani banaye kya",
     "response": {
       "department": "General Helpdesk (Manual Triage)",
       "department_code": "DEPT-TRIAGE",
@@ -1651,8 +1859,7 @@
       "priority": "ROUTINE",
       "hazard_score": 0.4818,
       "personal_score": 0.7203,
-      "ward_duplicates": 0,
-      "national_duplicates": 0,
+      "sub_issue": null,
       "top_departments": [
         {
           "department": "Police & Law and Order",
@@ -1673,7 +1880,24 @@
           "score": 0.5809
         }
       ],
-      "sub_issue": null,
+      "explainability": {
+        "top_departments": [
+          {
+            "department": "Police & Law and Order",
+            "score": 0.6142
+          },
+          {
+            "department": "Ration & Public Distribution System",
+            "score": 0.5827
+          },
+          {
+            "department": "Sanitation & Garbage",
+            "score": 0.5809
+          }
+        ],
+        "matched_hazard": null,
+        "out_of_scope_reason": "Non-Civic Query 72.0% vs. Top Department 61.4% (Civic Threshold 62.0%)."
+      },
       "twins": [
         {
           "complaint_id": "GRV101352",
@@ -1707,51 +1931,8 @@
           "upvotes": 0,
           "similarity": 58.15,
           "same_ward": false
-        },
-        {
-          "complaint_id": "GRV100464",
-          "complaint_text": "Namaste sir, सड़क पर बिना बैरिकेड के गड्ढा खोदा गया है Indore में, raat mein accident ka khatra hai. Kripya jald samadhan karein.",
-          "language": "hi_mixed",
-          "department": "Roads & Infrastructure",
-          "ward": "Ward 21 - South",
-          "status": "Pending",
-          "upvotes": 0,
-          "similarity": 57.76,
-          "same_ward": false
-        },
-        {
-          "complaint_id": "GRV101470",
-          "complaint_text": "Namaste sir, Chain snatching hui thi Indore mein, police ne case follow up nahi kiya. Thank you.",
-          "language": "en_hinglish",
-          "department": "Police & Law and Order",
-          "ward": "Ward 21 - South",
-          "status": "Pending",
-          "upvotes": 0,
-          "similarity": 56.7,
-          "same_ward": false
         }
       ],
-      "explainability": {
-        "top_departments": [
-          {
-            "department": "Police & Law and Order",
-            "score": 0.6142
-          },
-          {
-            "department": "Ration & Public Distribution System",
-            "score": 0.5827
-          },
-          {
-            "department": "Sanitation & Garbage",
-            "score": 0.5809
-          }
-        ],
-        "matched_hazard": null,
-        "out_of_scope_reason": "Non-Civic Query 72.0% vs. Top Department 61.4% (Civic Threshold 62.0%)."
-      },
-      "submitted": false,
-      "ticket_id": null,
-      "created_at": null,
       "used_demo_cache": false
     }
   }
