@@ -40,6 +40,9 @@ SEED_LIVE_PATH = STORE_DIR / "seed_live_complaints.json"
 
 PARAM_API_URL = "https://api-3cf4b59f.bharatgen.com/v1/embeddings"
 PARAM_MODEL = "param2-embedding"
+PARAM_SEARCH_INSTRUCTION = (
+    "Retrieve semantically matching Indian municipal civic complaints across languages."
+)
 # Calibrated for param2-embedding cosine baseline (spam ~0.56, min real grievance ~0.72)
 OUT_OF_SCOPE_THRESHOLD = 0.62
 EMERGENCY_CRITICAL_HAZARD = 0.72
@@ -704,16 +707,21 @@ app.add_middleware(
 
 
 # ---------------------------------------------------------------------------
-# Embedding Helper (Cache-first + Live Param2 HTTPX)
+# Embedding Helper (Cache-first + Live Param2 HTTPX with instruction & fallback)
 # ---------------------------------------------------------------------------
-async def get_query_embedding(text: str) -> tuple[np.ndarray, bool]:
+async def get_query_embedding(
+    text: str,
+    instruction: str | None = PARAM_SEARCH_INSTRUCTION,
+    allow_cache: bool = True,
+) -> tuple[np.ndarray, bool]:
     clean = text.strip()
     if not clean:
         raise HTTPException(status_code=400, detail="Complaint text cannot be empty.")
 
-    cached_idx = store.demo_lookup.get(clean)
-    if cached_idx is not None:
-        return store.demo_cache_vecs[cached_idx].copy(), True
+    if allow_cache:
+        cached_idx = store.demo_lookup.get(clean)
+        if cached_idx is not None:
+            return store.demo_cache_vecs[cached_idx].copy(), True
 
     if not store.api_key:
         raise HTTPException(
@@ -728,7 +736,9 @@ async def get_query_embedding(text: str) -> tuple[np.ndarray, bool]:
         "Authorization": f"Bearer {store.api_key}",
         "Content-Type": "application/json",
     }
-    payload = {"model": PARAM_MODEL, "input": [clean]}
+    payload: dict[str, Any] = {"model": PARAM_MODEL, "input": [clean]}
+    if instruction:
+        payload["instruction"] = instruction
 
     last_error = ""
     async with httpx.AsyncClient(timeout=20.0) as client:
@@ -757,6 +767,11 @@ async def get_query_embedding(text: str) -> tuple[np.ndarray, bool]:
                     )
                 vec = l2_normalize(np.asarray(data[0]["embedding"], dtype=np.float32))
                 return vec, False
+
+            # Safe fallback if endpoint rejects unrecognized `instruction` field
+            if resp.status_code in (400, 422) and "instruction" in payload:
+                payload.pop("instruction", None)
+                continue
 
             if resp.status_code in (401, 402, 403, 429):
                 raise HTTPException(
@@ -902,7 +917,7 @@ def compute_surge_clusters(
 # ---------------------------------------------------------------------------
 # Endpoints
 # ---------------------------------------------------------------------------
-@app.get("/api/ping")
+@app.api_route("/api/ping", methods=["GET", "HEAD"])
 def ping() -> dict[str, Any]:
     with store.lock:
         total = len(store.records)
@@ -1033,6 +1048,10 @@ async def analyze_complaint(req: AnalyzeRequest) -> AnalyzeResponse:
         landmark=req.landmark,
     )
     if req.submit and not is_out_of_scope and sub_issue_match is not None:
+        # Store unconditioned document embedding to match pre-indexed store embeddings
+        doc_vec, _ = await get_query_embedding(
+            req.text, instruction=None, allow_cache=True
+        )
         with store.lock:
             new_seq = len(store.live_state["new_complaints"]) + 1
             now_ist = datetime.now(IST)
@@ -1044,8 +1063,8 @@ async def analyze_complaint(req: AnalyzeRequest) -> AnalyzeResponse:
                 new_seq += 1
                 ticket_id = f"JV-{today_str.replace('-', '')}-{new_seq:04d}"
 
-            neighbor_idx = np.argsort(-(store.embeddings @ q_vec))[:5]
-            weights = np.maximum(store.embeddings[neighbor_idx] @ q_vec, 1e-4)
+            neighbor_idx = np.argsort(-(store.embeddings @ doc_vec))[:5]
+            weights = np.maximum(store.embeddings[neighbor_idx] @ doc_vec, 1e-4)
             weights = weights / weights.sum()
             umap_x = float(
                 sum(
@@ -1101,11 +1120,11 @@ async def analyze_complaint(req: AnalyzeRequest) -> AnalyzeResponse:
             store.records.append(new_record)
             store.id_to_index[ticket_id] = idx
             store.embeddings = np.vstack(
-                [store.embeddings, q_vec.reshape(1, -1)]
+                [store.embeddings, doc_vec.reshape(1, -1)]
             ).astype(np.float32)
 
             persisted = dict(new_record)
-            persisted["embedding"] = [float(x) for x in q_vec.tolist()]
+            persisted["embedding"] = [float(x) for x in doc_vec.tolist()]
             store.live_state["new_complaints"].append(persisted)
             store._save_live_state_locked()
             submitted = True

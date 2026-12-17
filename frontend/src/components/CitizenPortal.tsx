@@ -20,6 +20,7 @@ import {
   STATE_CITIES,
 } from "../constants";
 import type { AnalyzeResponse, DemoChip, PriorityLevel } from "../types";
+import { isCrossLingualMatch } from "../utils/detectScript";
 import { formatIST } from "../utils/formatTime";
 
 function detectWardFromText(text: string): string {
@@ -735,6 +736,11 @@ export function CitizenPortal({
                 {result.twins.map((twin) => {
                   const alreadyUpvoted = Boolean(upvotedIds[twin.complaint_id]);
                   const isBusy = upvotingId === twin.complaint_id;
+                  const crossLingual = isCrossLingualMatch(
+                    text,
+                    twin.complaint_text,
+                    twin.language
+                  );
                   return (
                     <div
                       key={twin.complaint_id}
@@ -743,6 +749,11 @@ export function CitizenPortal({
                       <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-start">
                         <div className="min-w-0 flex-1">
                           <div className="mb-1.5 flex flex-wrap items-center gap-1.5">
+                            {crossLingual.isCrossLingual && (
+                              <span className="rounded border border-indigo-200 bg-indigo-50 px-2 py-0.5 text-[11px] font-semibold text-indigo-700 dark:border-indigo-900/60 dark:bg-indigo-950/50 dark:text-indigo-300">
+                                Cross-Lingual Match • {crossLingual.label}
+                              </span>
+                            )}
                             <span className="rounded border border-[#E2E8F0] bg-white px-2 py-0.5 text-[11px] font-semibold text-[#163C7A] dark:border-[#1E293B] dark:bg-[#111827] dark:text-[#60A5FA]">
                               {getLanguageLabel(twin.language)}
                             </span>

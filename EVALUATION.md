@@ -38,3 +38,16 @@
 - **Zero-Shot Cross-Lingual Generalization:** On unseen Indic scripts and Romanized code-mixed queries (`n=12` across Bengali, Banglish, Tamil, Telugu, Gujarati, Kannada, Malayalam, Punjabi, Odia, Urdu), `param2-embedding` achieves **83.33%** Top-1 routing accuracy and **100.00%** Recall@3, compared to **33.33%** for TF-IDF.
 - **Non-`en_hinglish` Aggregate (`n=38`):** `param2-embedding` reaches **92.11%** routing accuracy (vs. 42.11% TF-IDF) with **100.00%** Recall@3.
 - **Pure Embedding Architecture:** All routing, sub-issue classification, emergency hazard detection, and cross-lingual deduplication run purely on `param2-embedding` cosine similarity with zero third-party LLM or re-ranker dependencies.
+
+## Matryoshka Dimension Scaling (Storage vs. Accuracy)
+
+- **Evaluation Protocol:** Offline stratified 80/20 split of `backend/store/embeddings.npy` (1,705 train / 427 held-out test vectors) across 14 departments.
+
+| Dimension | Memory Size (MB) | Compression Ratio | Top-1 Accuracy | Macro-F1 | Cross-Lingual Recall@3 |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| **2048d** | 16.66 MB | 1.0x | 97.66% | 97.64% | 100.00% |
+| **1024d** | 8.33 MB | 2.0x | 97.19% | 97.16% | 100.00% |
+| **512d** | 4.16 MB | 4.0x | 97.66% | 97.67% | 100.00% |
+| **256d** | 2.08 MB | 8.0x | 96.25% | 96.28% | 100.00% |
+
+Truncating BharatGen `param2-embedding` from 2048d to 512d reduces vector store memory by 4.0x (16.66 MB to 4.16 MB) while retaining 97.66% Top-1 routing accuracy (vs. 97.66% at 2048d) and 100.00% Cross-Lingual Recall@3. Even at 256d (8.0x compression, 2.08 MB), the model preserves 96.25% accuracy and 100.00% Recall@3, enabling edge or high-scale municipal deployments with minimal retrieval loss.

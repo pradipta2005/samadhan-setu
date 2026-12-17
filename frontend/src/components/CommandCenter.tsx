@@ -42,6 +42,7 @@ import type {
   UrgentSortMode,
   UrgentTicket,
 } from "../types";
+import { isCrossLingualMatch } from "../utils/detectScript";
 import { formatIST } from "../utils/formatTime";
 
 type CommandWorkspaceTab = "triage" | "workload" | "surges";
@@ -978,6 +979,11 @@ export function CommandCenter({
                                     Emergency
                                   </span>
                                 )}
+                                {Object.keys(cluster.languages).length > 1 && (
+                                  <span className="rounded border border-indigo-200 bg-indigo-50 px-2 py-0.5 text-[11px] font-semibold text-indigo-700 dark:border-indigo-900/60 dark:bg-indigo-950/50 dark:text-indigo-300">
+                                    Cross-Lingual Match
+                                  </span>
+                                )}
                               </div>
 
                               <button
@@ -1048,25 +1054,40 @@ export function CommandCenter({
 
                                 {isExpanded && (
                                   <div className="mt-2 space-y-1.5 border-l-2 border-[#E2E8F0] pl-3 dark:border-[#1E293B]">
-                                    {cluster.members.map((member) => (
-                                      <div
-                                        key={member.complaint_id}
-                                        className="rounded-md border border-[#E2E8F0] bg-white p-2 text-xs dark:border-[#1E293B] dark:bg-[#111827]"
-                                      >
-                                        <div className="mb-1 flex flex-wrap items-center gap-1.5 text-[10px]">
-                                          <span className="font-semibold text-[#163C7A] dark:text-[#60A5FA]">
-                                            {getLanguageLabel(member.language)}
-                                          </span>
-                                          <span className="text-slate-400">·</span>
-                                          <span className="text-slate-500 dark:text-slate-400">
-                                            {member.location}
-                                          </span>
+                                    {cluster.members.map((member) => {
+                                      const crossLingual = isCrossLingualMatch(
+                                        cluster.medoid_text,
+                                        member.complaint_text,
+                                        member.language
+                                      );
+                                      return (
+                                        <div
+                                          key={member.complaint_id}
+                                          className="rounded-md border border-[#E2E8F0] bg-white p-2 text-xs dark:border-[#1E293B] dark:bg-[#111827]"
+                                        >
+                                          <div className="mb-1 flex flex-wrap items-center gap-1.5 text-[10px]">
+                                            {crossLingual.isCrossLingual && (
+                                              <span className="rounded border border-indigo-200 bg-indigo-50 px-1.5 py-0.5 font-semibold text-indigo-700 dark:border-indigo-900/60 dark:bg-indigo-950/50 dark:text-indigo-300">
+                                                Cross-Lingual Match •{" "}
+                                                {crossLingual.label}
+                                              </span>
+                                            )}
+                                            <span className="font-semibold text-[#163C7A] dark:text-[#60A5FA]">
+                                              {getLanguageLabel(member.language)}
+                                            </span>
+                                            <span className="text-slate-400">
+                                              ·
+                                            </span>
+                                            <span className="text-slate-500 dark:text-slate-400">
+                                              {member.location}
+                                            </span>
+                                          </div>
+                                          <p className="leading-relaxed text-slate-700 dark:text-slate-300">
+                                            {member.complaint_text}
+                                          </p>
                                         </div>
-                                        <p className="leading-relaxed text-slate-700 dark:text-slate-300">
-                                          {member.complaint_text}
-                                        </p>
-                                      </div>
-                                    ))}
+                                      );
+                                    })}
                                   </div>
                                 )}
                               </div>
